@@ -27,9 +27,11 @@ H=host()
 def rd(p,d=""):
     try: return open(p).read().strip()
     except Exception: return d
-def edge(): 
-    try: return json.load(open(EDGE))
-    except Exception: return {}
+def edge():
+    for p in (EDGE, EDGE.replace("LAST_EDGE.json","LAST_EDGE.example.json")):
+        try: return json.load(open(p))
+        except Exception: pass
+    return {}
 def save_edge(**kw):
     e=edge(); e.update(kw); e["timestamp"]=now(); e["host"]=H
     os.makedirs(os.path.dirname(EDGE),exist_ok=True); json.dump(e,open(EDGE,"w"),indent=1); return e

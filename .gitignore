@@ -8,3 +8,5 @@ dist/
 .env.*
 state/*.local.json
 state/heartbeat.log
+# per-host live checkpoint (seeded from state/LAST_EDGE.example.json)
+state/LAST_EDGE.json

@@ -1,0 +1,8 @@
+{
+ "app": "edgardaiappswebsite",
+ "phase": "4-live",
+ "last_step": "LIVE on https://edgar-ai-apps.edgaraiapps.workers.dev (Workers Free); heartbeats verified from studio, mini, air, box (HTTP 200 + WebSocket); repo de0la0cruz/edgardaiappswebsite; GbotAR0 pointer aa28b42",
+ "next_step": "owner: approve + buy edgaraiapps.com ($10.46/yr Cloudflare Registrar), then uncomment route in wrangler.jsonc and redeploy; optional: Cloudflare Access on /; optional: npx wrangler login on Studio for ./run.exe --deploy",
+ "timestamp": "2026-12-03T21:27:00-05:00",
+ "host": "studio"
+}
