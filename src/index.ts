@@ -10,7 +10,7 @@ type Env = {
   AppRegistryAgent: DurableObjectNamespace<AppRegistryAgent>;
   JobQueueAgent: DurableObjectNamespace<JobQueueAgent>;
   AI: Ai;
-  WRITE_KEY?: string;
+  WRITE_KEY: string; // wrangler secret (empty → all writes refused)
 };
 
 const HOSTS = ["studio", "mini", "air", "box"] as const;
@@ -67,41 +67,59 @@ export class HostStatusAgent extends Agent<Env, HostState> {
   }
 }
 
-// ───────────────────────── AppRegistryAgent (instance: registry)
-type RegState = { count: number; built: string; updatedAt: string; quarantined: number; pointerLinks: number };
+// ───────────────────────── AppRegistryAgent
+// Instances: "main" (alias "registry", the original instance — kept) + per-group facets "group-<facet>".
+// The bundled src/registry.json (built by scripts/build-registry.py) is AUTHORITATIVE on every deploy and every read:
+// SQL holds only a live overlay (status/notes posted via /update); app identity always comes from the bundle.
+const FACETS: Record<string, (g: string) => boolean> = {
+  "01-core-hubs": (g) => g === "01-core-hubs",
+  "gbotar0-apps": (g) => g === "01-core-hubs/gbotar0-apps",
+  "chaucer-apps": (g) => g === "01-core-hubs/chaucer-apps",
+  "02-independent-bot-apps": (g) => g.startsWith("02-independent-bot-apps"),
+  "03-extraneous-desktop-and-icloud-apps": (g) => g.startsWith("03-extraneous-desktop-and-icloud-apps"),
+};
+const REG_APPS: any[] = (REGISTRY as any).apps;
+const facetOf = (g: string) => Object.keys(FACETS).find((f) => FACETS[f](g)) || "other";
+function sliceFor(instance: string): any[] {
+  if (instance.startsWith("group-")) { const f = FACETS[instance.slice(6)]; return f ? REG_APPS.filter((a) => f(a.group)) : []; }
+  return REG_APPS;
+}
+type RegState = { count: number; built: string; updatedAt: string; quarantined: number; pointerLinks: number; facet: string; overlayRevision: number };
 export class AppRegistryAgent extends Agent<Env, RegState> {
-  initialState: RegState = { count: 0, built: "", updatedAt: "", quarantined: 0, pointerLinks: 173 };
+  initialState: RegState = { count: 0, built: "", updatedAt: "", quarantined: 0, pointerLinks: 173, facet: "main", overlayRevision: 0 };
   onStart() {
-    this.sql`CREATE TABLE IF NOT EXISTS apps (slug TEXT PRIMARY KEY, body TEXT NOT NULL, updated TEXT NOT NULL)`;
-    if (this.state.built !== (REGISTRY as any).built) this.seed((REGISTRY as any).apps, (REGISTRY as any).built);
+    this.sql`CREATE TABLE IF NOT EXISTS apps (slug TEXT PRIMARY KEY, body TEXT NOT NULL, updated TEXT NOT NULL)`; // v0 table, kept (no deletions)
+    this.sql`CREATE TABLE IF NOT EXISTS overlay (slug TEXT PRIMARY KEY, body TEXT NOT NULL, updated TEXT NOT NULL)`;
+    const slice = sliceFor(this.name);
+    const built = (REGISTRY as any).built;
+    // Re-assert the bundle on every start (every deploy restarts the object).
+    if (this.state.built !== built || this.state.count !== slice.length)
+      this.setState({ ...this.state, count: slice.length, built, updatedAt: new Date().toISOString(), quarantined: slice.filter((a) => a.quarantined).length,
+        pointerLinks: (REGISTRY as any).pointerLinks ?? 173, facet: this.name.startsWith("group-") ? this.name.slice(6) : "main" });
   }
   shouldConnectionBeReadonly() { return true; }
-  private seed(apps: any[], built: string) {
-    const now = new Date().toISOString();
-    for (const a of apps) {
-      if (!a || typeof a.slug !== "string") continue;
-      this.sql`INSERT INTO apps (slug, body, updated) VALUES (${a.slug}, ${JSON.stringify(a)}, ${now}) ON CONFLICT(slug) DO UPDATE SET body=excluded.body, updated=excluded.updated`;
-    }
-    const all = this.sql<{ body: string }>`SELECT body FROM apps`;
-    this.setState({ count: all.length, built, updatedAt: now, quarantined: all.filter((r) => JSON.parse(r.body).quarantined).length, pointerLinks: (REGISTRY as any).pointerLinks ?? 173 });
+  private view() {
+    const slice = sliceFor(this.name);
+    const ov = new Map(this.sql<{ slug: string; body: string }>`SELECT slug, body FROM overlay`.map((r) => [r.slug, JSON.parse(r.body)]));
+    return slice.map((a) => (ov.has(a.slug) ? { ...a, live: ov.get(a.slug) } : a));
   }
   async onRequest(req: Request): Promise<Response> {
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname.endsWith("/update")) {
       if (!authorized(req, this.env)) return json({ ok: false, error: "unauthorized" }, 401);
       const b: any = await req.json().catch(() => null);
-      if (!b || !Array.isArray(b.apps)) return json({ ok: false, error: "expected {apps:[...]}" }, 400);
-      // Incremental upsert; strip anything that is not public metadata.
-      const clean = b.apps.slice(0, 500).map((a: any) => ({
-        slug: str(a.slug, 100), title: str(a.title, 120), group: str(a.group, 80), role: str(a.role, 160),
-        hosts: Array.isArray(a.hosts) ? a.hosts.map((h: unknown) => str(h, 10)) : [], repo: a.repo ? str(a.repo, 100) : undefined,
-        head: a.head ? str(a.head, 40) : undefined, quarantined: !!a.quarantined || undefined, private: !!a.private || undefined,
-      }));
-      this.seed(clean, str(b.built, 40) || new Date().toISOString());
-      return json({ ok: true, upserted: clean.length, count: this.state.count });
+      if (!b || !Array.isArray(b.apps)) return json({ ok: false, error: "expected {apps:[{slug, status?, note?}]}" }, 400);
+      const known = new Set(sliceFor(this.name).map((a) => a.slug)); const now = new Date().toISOString(); let n = 0;
+      for (const a of b.apps.slice(0, 500)) {
+        const slug = str(a?.slug, 100);
+        if (!known.has(slug)) continue; // the bundle is authoritative: unknown slugs are ignored, never created
+        const live = { status: str(a.status, 40), note: str(a.note, 200), host: str(a.host, 10), at: now };
+        this.sql`INSERT INTO overlay (slug, body, updated) VALUES (${slug}, ${JSON.stringify(live)}, ${now}) ON CONFLICT(slug) DO UPDATE SET body=excluded.body, updated=excluded.updated`; n++;
+      }
+      this.setState({ ...this.state, updatedAt: now, overlayRevision: (this.state.overlayRevision || 0) + 1 });
+      return json({ ok: true, overlaid: n, ignoredUnknown: b.apps.length - n });
     }
-    const rows = this.sql<{ body: string }>`SELECT body FROM apps ORDER BY slug`;
-    return json({ ...this.state, apps: rows.map((r) => JSON.parse(r.body)) });
+    return json({ ...this.state, apps: this.view() });
   }
 }
 
@@ -141,6 +159,11 @@ export class JobQueueAgent extends Agent<Env, JobState> {
       this.refresh({ id, app, host, status, at: now });
       return json({ ok: true, id, status });
     }
+    const h = url.searchParams.get("host");
+    if (h) { // a host resuming after sleep asks which pens it still holds — it continues those instead of claiming new ones
+      const held = this.sql`SELECT * FROM jobs WHERE host=${h} AND status='claimed' ORDER BY claimed_at`;
+      return json({ host: h, held });
+    }
     const rows = this.sql`SELECT * FROM jobs ORDER BY COALESCE(completed_at, claimed_at) DESC LIMIT 50`;
     return json({ ...this.state, jobs: rows });
   }
@@ -172,7 +195,7 @@ function dashboard() {
 <div class="kv"><span>Free disk</span><b id="disk-${h}">—</b></div><div class="kv"><span>Ollama</span><b id="ol-${h}">—</b></div>
 <div class="kv"><span>Last heartbeat</span><b id="hb-${h}">never</b></div><div class="kv"><span>Running apps</span><b id="ra-${h}">—</b></div>
 <div class="kv"><span>Heartbeats</span><b id="n-${h}">0</b></div><div class="muted" id="lr-${h}"></div></div>`).join("");
-  const body = `<header><h1>Edgar's AI Applications · Owner Control Room</h1><span class="muted">live via Cloudflare Durable Objects · <span id="conn">connecting…</span></span></header><main>
+  const body = `<header><h1>Edgar's AI Applications · Owner Control Room</h1><span class="muted">live via Cloudflare Durable Objects · <span id="conn">connecting…</span></span>${NAV}</header><main>
 <h2>Hosts</h2><div class="grid">${hostCards}</div>
 <h2>Registry · <span id="regc">${apps.length}</span> apps · ${(REGISTRY as any).pointerLinks} pointer links · groups: ${esc(groups.join(", "))}</h2>
 <div class="grid"><div class="card"><h3>Jobs</h3><div class="kv"><span>Claimed (pen held)</span><b id="jc">0</b></div><div class="kv"><span>Completed</span><b id="jd">0</b></div><div class="muted" id="jl">no jobs yet</div></div>
@@ -208,8 +231,61 @@ ${a.repo ? `<div class="kv"><span>Repo</span><b><a href="https://github.com/${es
   return page(`${a.title} · Edgar's AI Applications`, body, script);
 }
 
+
+const NAV = `<nav class="muted" style="width:100%">→ <a href="/">control room</a> · <a href="/topology">topology</a> · ${Object.keys(FACETS).map((f) => `<a href="/group/${f}">${f}</a>`).join(" · ")}</nav>`;
+
+function groupPage(name: string) {
+  const f = FACETS[name];
+  if (!f) return page("Unknown group", `<header><h1>No group “${esc(name)}”</h1>${NAV}</header>`);
+  const apps = REG_APPS.filter((a) => f(a.group));
+  const hosts = [...new Set(apps.flatMap((a) => a.hosts))].filter((h) => (HOSTS as readonly string[]).includes(h));
+  const body = `<header><h1>Group · ${esc(name)}</h1><span class="muted">${apps.length} apps · facet instance <code>group-${esc(name)}</code> · <span id="conn">connecting…</span></span>${NAV}</header><main>
+<h2>Hosts in this slice</h2><div class="grid">${hosts.map((h) => `<div class="card"><h3>${h.toUpperCase()} <span class="dot" id="d-${h}"></span></h3><div class="kv"><span>Last heartbeat</span><b id="hb-${h}">…</b></div></div>`).join("")}</div>
+<h2>Apps</h2><div class="grid apps">${apps.map((a) => `<a class="app" href="/app/${esc(a.slug)}"><b>${esc(a.title)}</b>${a.quarantined ? '<span class="tag q">AGNG2 pointer</span>' : ""}${a.private ? '<span class="tag">private</span>' : ""}<div class="muted">${esc(a.hosts.join(", "))}</div><div class="muted" id="lv-${esc(a.slug)}"></div></a>`).join("")}</div></main>`;
+  const script = `const $=i=>document.getElementById(i);let open=0;
+function ws(p,fn){const w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+p);w.onopen=()=>{open++;$('conn').textContent='live ('+open+')'};
+w.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='cf_agent_state')fn(m.state)}catch{}};w.onclose=()=>{open--;setTimeout(()=>ws(p,fn),3000)}}
+function host(h,s){if(!s||!s.lastHeartbeat)return;const age=(Date.now()-Date.parse(s.lastHeartbeat))/1000;$('hb-'+h).textContent=Math.round(age)+'s ago';$('d-'+h).className='dot '+(age<180?'ok':age<900?'warn':'bad')}
+for(const h of ${JSON.stringify(hosts)}){fetch('/agents/host-status-agent/'+h).then(r=>r.json()).then(s=>host(h,s));ws('/agents/host-status-agent/'+h,s=>host(h,s))}
+function overlay(){fetch('/agents/app-registry-agent/group-${name}').then(r=>r.json()).then(d=>{for(const a of d.apps||[])if(a.live){const el=$('lv-'+a.slug);if(el)el.textContent=a.live.status+(a.live.note?' · '+a.live.note:'')}})}
+overlay();ws('/agents/app-registry-agent/group-${name}',overlay);`;
+  return page(`${name} · Edgar's AI Applications`, body, script);
+}
+
+function topologyPage() {
+  // Pure projection: hosts → groups → apps from the bundled registry; host colours come from the existing WebSocket stream. No new storage.
+  const facets = Object.keys(FACETS);
+  const data = { hosts: HOSTS, facets, apps: REG_APPS.map((a) => ({ s: a.slug, t: a.title, f: facetOf(a.group), h: a.hosts, q: !!a.quarantined, p: !!a.private })) };
+  const body = `<header><h1>Rhizome topology</h1><span class="muted">hosts → groups → apps · ${REG_APPS.length} apps · <span id="conn">connecting…</span></span>${NAV}</header>
+<main style="max-width:none"><svg id="g" width="100%" style="background:#0f1219;border:1px solid #222838;border-radius:12px"></svg><p class="muted">Click an app node to open its page. Green = heartbeat &lt; 3 min.</p></main>`;
+  const script = `const D=${JSON.stringify(data)};const NS='http://www.w3.org/2000/svg';const svg=document.getElementById('g');
+const W=Math.max(900,svg.clientWidth||900),rowH=13,H=Math.max(520,D.apps.length*rowH+40);svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
+const X=[90,W*0.36,W*0.62];const pos={};const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const edges=el('g',{}),nodes=el('g',{});
+D.hosts.forEach((h,i)=>{pos['h:'+h]=[X[0],80+i*(H-160)/3]});
+D.facets.forEach((f,i)=>{pos['f:'+f]=[X[1],60+i*(H-120)/(D.facets.length-1)]});
+const sorted=[...D.apps].sort((a,b)=>D.facets.indexOf(a.f)-D.facets.indexOf(b.f)||a.t.localeCompare(b.t));
+sorted.forEach((a,i)=>{pos['a:'+a.s]=[X[2],20+i*rowH]});
+const hf=new Set();for(const a of D.apps)for(const h of a.h)if(D.hosts.includes(h))hf.add(h+'|'+a.f);
+for(const k of hf){const[h,f]=k.split('|');const[a,b]=[pos['h:'+h],pos['f:'+f]];if(a&&b)el('path',{d:'M'+a[0]+','+a[1]+' C'+(a[0]+150)+','+a[1]+' '+(b[0]-150)+','+b[1]+' '+b[0]+','+b[1],stroke:'#2d3a5c','stroke-width':1.5,fill:'none','data-h':h},edges)}
+for(const a of sorted){const[p,q]=[pos['f:'+a.f],pos['a:'+a.s]];if(p&&q)el('path',{d:'M'+p[0]+','+p[1]+' C'+(p[0]+120)+','+p[1]+' '+(q[0]-120)+','+q[1]+' '+q[0]+','+q[1],stroke:a.q?'#5a2a2a':'#1f2638','stroke-width':0.6,fill:'none'},edges)}
+D.hosts.forEach(h=>{const[x,y]=pos['h:'+h];el('circle',{cx:x,cy:y,r:22,fill:'#444',id:'n-'+h},nodes);const t=el('text',{x:x,y:y+4,'text-anchor':'middle',fill:'#fff','font-size':11},nodes);t.textContent=h});
+D.facets.forEach(f=>{const[x,y]=pos['f:'+f];el('rect',{x:x-8,y:y-9,width:16,height:18,rx:4,fill:'#4a6cf7'},nodes);const t=el('text',{x:x+14,y:y+4,fill:'#cdd5ee','font-size':12},nodes);t.textContent=f+' ('+D.apps.filter(a=>a.f===f).length+')'});
+for(const a of sorted){const[x,y]=pos['a:'+a.s];const g=el('a',{href:'/app/'+a.s},nodes);el('circle',{cx:x,cy:y,r:3.5,fill:a.q?'#e74c3c':a.p?'#8b93a7':'#2ecc71'},g);const t=el('text',{x:x+8,y:y+3.5,fill:'#aab','font-size':10},g);t.textContent=a.t}
+let open=0;function paint(h,s){const c=document.getElementById('n-'+h);if(!c||!s||!s.lastHeartbeat)return;const age=(Date.now()-Date.parse(s.lastHeartbeat))/1000;c.setAttribute('fill',age<180?(s.ollamaUp?'#27ae60':'#d4ac0d'):age<900?'#d4ac0d':'#c0392b');
+document.querySelectorAll('path[data-h="'+h+'"]').forEach(p=>p.setAttribute('stroke',age<180?'#2e7d4f':'#5a4a1d'))}
+for(const h of D.hosts){fetch('/agents/host-status-agent/'+h).then(r=>r.json()).then(s=>paint(h,s));
+(function ws(){const w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/agents/host-status-agent/'+h);w.onopen=()=>{open++;document.getElementById('conn').textContent='live ('+open+' sockets)'};
+w.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='cf_agent_state')paint(h,m.state)}catch{}};w.onclose=()=>{open--;setTimeout(ws,3000)}})()}`;
+  return page("Rhizome topology · Edgar's AI Applications", body, script);
+}
+
 // ───────────────────────── Worker entry
-const ALLOWED: Record<string, string[]> = { "host-status-agent": [...HOSTS], "app-registry-agent": ["registry"], "job-queue-agent": ["jobs"] };
+const ALLOWED: Record<string, string[]> = {
+  "host-status-agent": [...HOSTS],
+  "app-registry-agent": ["registry", "main", ...Object.keys(FACETS).map((f) => "group-" + f)],
+  "job-queue-agent": ["jobs"],
+};
 const ALIAS: Record<string, string> = { hoststatusagent: "host-status-agent", appregistryagent: "app-registry-agent", jobqueueagent: "job-queue-agent" };
 
 export default {
@@ -219,12 +295,15 @@ export default {
     if (parts[0] === "agents" && parts[1]) {
       const ns = ALIAS[parts[1].toLowerCase()] || parts[1];
       if (!ALLOWED[ns] || !ALLOWED[ns].includes(parts[2] || "")) return json({ ok: false, error: "unknown agent/instance", allowed: ALLOWED }, 404);
-      if (ns !== parts[1]) { parts[1] = ns; url.pathname = "/" + parts.join("/"); req = new Request(url.toString(), req); }
+      if (ns === "app-registry-agent" && parts[2] === "main") parts[2] = "registry"; // "main" = the original registry instance (kept)
+      if (ns !== parts[1] || parts[2] !== new URL(req.url).pathname.split("/").filter(Boolean)[2]) { parts[1] = ns; url.pathname = "/" + parts.join("/"); req = new Request(url.toString(), req); }
       return (await routeAgentRequest(req, env)) ?? json({ ok: false, error: "not routed" }, 404);
     }
     if (url.pathname === "/" || url.pathname === "/index.html") return dashboard();
     if (parts[0] === "app" && parts[1]) return appPage(decodeURIComponent(parts[1]));
-    if (url.pathname === "/api/registry") return json(REGISTRY);
+    if (url.pathname === "/api/registry") { const r = json(REGISTRY); r.headers.set("x-registry-built", (REGISTRY as any).built); return r; } // bundle = authoritative
+    if (url.pathname === "/topology" || url.pathname === "/rhizome") return topologyPage();
+    if (parts[0] === "group" && parts[1]) return groupPage(decodeURIComponent(parts[1]));
     if (url.pathname === "/health") return json({ ok: true, app: "edgardaiappswebsite", apps: (REGISTRY as any).count, writeKeyConfigured: !!env.WRITE_KEY });
     return json({ ok: false, error: "not found" }, 404);
   },

@@ -28,10 +28,16 @@ def rd(p,d=""):
     try: return open(p).read().strip()
     except Exception: return d
 def edge():
+    e={}
     for p in (EDGE, EDGE.replace("LAST_EDGE.json","LAST_EDGE.example.json")):
-        try: return json.load(open(p))
+        try: e=json.load(open(p)); break
         except Exception: pass
-    return {}
+    # heartbeat's last-successful stamp is always written to ~/.edgar-ai-apps/state (reachable without Full Disk Access)
+    try:
+        hb=json.load(open(os.path.join(CFG,"state","LAST_EDGE.json"))).get("heartbeat")
+        if hb and (hb.get("lastSuccess") or "") > ((e.get("heartbeat") or {}).get("lastSuccess") or ""): e["heartbeat"]=hb
+    except Exception: pass
+    return e
 def save_edge(**kw):
     e=edge(); e.update(kw); e["timestamp"]=now(); e["host"]=H
     os.makedirs(os.path.dirname(EDGE),exist_ok=True); json.dump(e,open(EDGE,"w"),indent=1); return e
@@ -75,9 +81,10 @@ if cmd=="--install-heartbeat":
     rc,o=sh(f"bash '{os.path.join(APP,'scripts','install-heartbeat.sh')}'",60); print(o); save_edge(last_step=f"install-heartbeat {H} rc={rc}"); sys.exit(rc)
 if cmd=="--deploy":
     if not os.path.isdir(os.path.join(APP,"node_modules")): print(sh("npm ci --no-audit --no-fund || npm install --no-audit --no-fund",900)[1][-800:])
+    print(sh("python3 scripts/build-registry.py",60)[1])  # registry.json is authoritative on every deploy
     rc,o=sh("node_modules/.bin/wrangler whoami 2>&1",60)
     if not os.environ.get("CLOUDFLARE_API_TOKEN") and "associated with the email" not in o:
-        print("AUTH NEEDED: run `cd \"%s\" && npx wrangler login` (browser, sign in with Google as de0la0cruz@gmail.com), then rerun ./run.exe --deploy"%APP)
+        print("AUTH NEEDED: target account 08b8873b6ed5b7cd18453ed2d2abb796 (edgar.delacruz9@icloud.com). Run `cd \"%s\" && npx wrangler login` signed in as edgar.delacruz9@icloud.com, or export CLOUDFLARE_API_TOKEN from that account; then rerun ./run.exe --deploy"%APP)
         save_edge(phase="3-deploy",last_step="deploy blocked: no Cloudflare auth",next_step="npx wrangler login, then ./run.exe --deploy"); sys.exit(3)
     rc,o=sh("node_modules/.bin/wrangler deploy 2>&1",600); print(o[-2500:])
     url=next((w for w in o.split() if w.startswith("https://") and "workers.dev" in w),"")
@@ -92,6 +99,12 @@ if cmd=="--resume":
     e=edge()
     if not e: print("no state/LAST_EDGE.json"); sys.exit(1)
     print("LAST_EDGE:",json.dumps(e,indent=1)); nxt=(e.get("next_step") or "")
+    base=rd(os.path.join(CFG,"base_url"))
+    if base:
+        try:
+            held=json.load(urllib.request.urlopen(f"{base}/agents/job-queue-agent/jobs?host={H}",timeout=10)).get("held",[])
+            print(f"HELD PENS for {H}: {[j.get('id') for j in held]} (continue these; do not claim jobs held by other hosts)")
+        except Exception as ex: print("held-jobs check skipped:",ex)
     print("NEXT:",nxt)
     for flag in ("--deploy","--install-heartbeat","--heartbeat","--checklist"):
         if flag in nxt and "--no-exec" not in args:

@@ -9,6 +9,8 @@ APP = os.path.dirname(HERE)
 SRC = os.environ.get("APPS_REGISTRY") or os.path.join(os.path.dirname(APP), "00-schematics-and-audit", "APPS-REGISTRY.json")
 OUT = os.path.join(APP, "src", "registry.json")
 SENSITIVE = re.compile(r"court|parent|disab|mental|family|personally|hearing|money|deal-with|boundar|frankie|obsidian|journal|contact|edgareduardo|penpal|fotos|gallery|voice-memo|voice-transcript|archives-|grants|scholar|interview|applications$", re.I)
+if not os.path.exists(SRC):
+    print(f"build-registry: source not found ({SRC}); keeping existing src/registry.json (authoritative bundle unchanged)"); sys.exit(0)
 reg = json.load(open(SRC, encoding="utf-8"))
 apps, n_priv = [], 0
 for a in reg["apps"]:

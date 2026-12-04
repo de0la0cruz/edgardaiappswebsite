@@ -1,0 +1,10 @@
+# Box (Linux) equivalent of launchd/com.edgar.aiapps.heartbeat.plist — user unit.
+# Install: scripts/install-heartbeat.sh (copies to ~/.config/systemd/user and enables the timer); nohup loop is the fallback.
+[Unit]
+Description=Edgar's AI Applications heartbeat (Owner Control Room)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash %h/.edgar-ai-apps/heartbeat.sh --once
+WorkingDirectory=%h/.edgar-ai-apps

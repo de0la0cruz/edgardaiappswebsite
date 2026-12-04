@@ -40,14 +40,17 @@
    "plan": "Workers Free",
    "workersDev": "https://edgar-ai-apps.edgaraiapps.workers.dev",
    "tunnel": "none on account (2026-12-03)",
-   "access": "not configured; recommended after domain"
+   "access": "not configured; recommended after domain",
+   "deployTarget": "iCloud account 08b8873b6ed5b7cd18453ed2d2abb796 (edgar.delacruz9@icloud.com) \u2014 wrangler login as that user or API token from it",
+   "previewAccount": "Gmail account f7c4c72d652b9e8189766ec87374f81f (v1 preview at workers.dev)"
   },
   "domain": {
    "name": "edgaraiapps.com",
-   "status": "AVAILABLE (RDAP 404, 2026-12-03 21:08 ET) \u2014 NOT PURCHASED, awaiting owner approval",
-   "quotedPrice": "$10.46/yr Cloudflare Registrar"
+   "status": "LOCKED; not purchased; to be bought on iCloud Cloudflare account 08b8873b6ed5b7cd18453ed2d2abb796 (pending email verification)",
+   "quotedPrice": "$10.46\u201311.17/yr (confirm at checkout)"
   },
-  "checklist": "HOST-CHECKLIST.md"
+  "checklist": "HOST-CHECKLIST.md",
+  "schematic": "SITE-SCHEMATIC.md v2 (approved t3882u)"
  },
  "tasks": [
   {
@@ -103,6 +106,41 @@
   {
    "id": "EAW-11",
    "title": "wrangler login or CLOUDFLARE_API_TOKEN on Studio for local ./run.exe --deploy",
+   "status": "blocked-owner"
+  },
+  {
+   "id": "EAW-12",
+   "title": "AppRegistryAgent main + 5 group facets; /group/{facet} subscribes to its slice",
+   "status": "done-local"
+  },
+  {
+   "id": "EAW-13",
+   "title": "/topology (alias /rhizome) live hosts\u2192groups\u2192apps graph, no new storage",
+   "status": "done-local"
+  },
+  {
+   "id": "EAW-14",
+   "title": "registry.json authoritative on every deploy + /api/registry (x-registry-built)",
+   "status": "done-local"
+  },
+  {
+   "id": "EAW-15",
+   "title": "Heartbeat last-success stamp in state/LAST_EDGE.json + held pens; systemd unit for box + nohup fallback",
+   "status": "done-local"
+  },
+  {
+   "id": "EAW-16",
+   "title": "Domain locked to edgaraiapps.com; single folder edgardaiappswebsite/; account_id = iCloud account",
+   "status": "done"
+  },
+  {
+   "id": "EAW-17",
+   "title": "Cloudflare Access on / and /topology after domain",
+   "status": "todo"
+  },
+  {
+   "id": "EAW-18",
+   "title": "Deploy v2 to iCloud account (needs verification + wrangler login/API token; owner go)",
    "status": "blocked-owner"
   }
  ]

@@ -1,87 +1,83 @@
-# edgardaiappswebsite: Site Schematic (for verification)
+# edgardaiappswebsite: Site Schematic v2 (approved by Edgar, t3882u)
 
-Owner control room for **Edgar's AI Applications**. Draft v1, 2026-12-03 9:25 PM ET. Status: **built on box, not yet deployed**. Domain `edgaraiapps.com` purchase in progress. Nothing here is LIVE until verified end-to-end.
+Owner control room for **Edgar's AI Applications**. v2, 2026-12-03 ~9:45 PM ET. v1 was approved as-is. The 7 improvements below
+are additive (nothing removed) and are now the modus operandi.
+**Status:** v1 preview is live at https://edgar-ai-apps.edgaraiapps.workers.dev (Gmail Cloudflare account). v2 is built and passes local tests
+(28/28). **Not deployed yet.** The production deploy targets the **iCloud Cloudflare account `08b8873b6ed5b7cd18453ed2d2abb796`**, which is
+pending email verification. **Domain locked to `edgaraiapps.com`**. It gets bought on that account by the owner-approved path, not by an agent.
 
 ## 1. Stack
 | Layer | Choice | Cost |
 |---|---|---|
 | Hosting | Cloudflare Worker `edgar-ai-apps` (workers.dev first, then `edgaraiapps.com`) | Workers Free, $0 |
-| Live state | Cloudflare Agents SDK (`agents` npm), SQLite-backed Durable Objects | included in Free |
+| Live state | Cloudflare Agents SDK (`agents` 0.34.1), SQLite-backed Durable Objects | included in Free |
+| UI | Inline HTML + WebSocket in `src/index.ts` (v1/v2). Later option: static shell on Pages, agents unchanged | $0 |
 | AI (optional) | Workers AI binding `AI`; local Ollama via `run.exe --ollama` | Free tier / local |
-| Domain | Cloudflare Registrar, `edgaraiapps.com`, 1 yr | $11.17/yr |
-| Tooling | Node, Wrangler, `agents` installed per project in `Edgar's AI Applications/edgardaiappswebsite/` on each host | free |
+| Domain | Cloudflare Registrar `edgaraiapps.com` (iCloud account) | ~$10.46–11.17/yr (confirm at checkout) |
+| Tooling | Node, Wrangler 4.171.0, `agents` per project in `Edgar's AI Applications/edgardaiappswebsite/` on all 4 hosts | free |
 
-## 2. Page and route map
-| Route | Method | Who | What it shows / does |
+## 2. Durable Object topology (mirrors the rhizome)
+| Agent | Instances | Holds |
+|---|---|---|
+| HostStatusAgent | `studio` · `mini` · `air` · `box` | latest heartbeat + 500-row history; broadcasts on every beat |
+| AppRegistryAgent | `main` (= original `registry`, kept) + facets `group-01-core-hubs` (7) · `group-gbotar0-apps` (23) · `group-chaucer-apps` (70) · `group-02-independent-bot-apps` (15) · `group-03-extraneous-desktop-and-icloud-apps` (52) | identity from the bundled `registry.json` (authoritative); SQL holds only a live overlay (status/note) |
+| JobQueueAgent | `jobs` | one pen per job; `?host=` lists the pens a host still holds |
+
+## 3. Routes
+| Route | Method | Who | What |
 |---|---|---|---|
-| `/` | GET | public (read-only) | Control room: 4 host cards (Studio, Mini, Air, Box) + app grid grouped by folder + job feed. Live over WebSocket. |
-| `/app/{slug}` | GET | public | One app page: title, role, group, hosts it lives on, repo + head commit, flags (private / quarantined). |
-| `/api/registry` | GET | public | Registry JSON (167 apps, 173 pointer links). Names/flags only. |
+| `/` | GET | public now → **Access later** | control room: 4 host cards, registry grid, job feed (live WS) |
+| `/topology` (alias `/rhizome`) | GET | public now → **Access later** | live graph hosts → groups → apps. Pure projection of the registry plus the existing host WebSocket stream; **no new storage** |
+| `/group/{facet}` | GET | public | one group's apps + hosts; subscribes **only** to `group-{facet}` and its hosts |
+| `/app/{slug}` | GET | public | one of 167 app pages |
+| `/api/registry` | GET | public | the bundled `registry.json`, served verbatim with header `x-registry-built` |
 | `/health` | GET | public | `{ok, apps, writeKeyConfigured}` |
-| `/agents/host-status-agent/{studio\|mini\|air\|box}` | GET / WS | public read | Live host state |
-| `/agents/host-status-agent/{host}/heartbeat` | POST | **key required** | Host heartbeat (disk, Ollama, models, running apps) |
-| `/agents/app-registry-agent/main/update` | POST | **key required** | Update an app's status |
-| `/agents/job-queue-agent/main/claim` · `/complete` | POST | **key required** | Claim / complete a job |
+| `/agents/host-status-agent/{host}` | GET / WS | read-only sockets | live host state |
+| `/agents/host-status-agent/{host}/heartbeat` | POST | **x-edgar-key** | heartbeat |
+| `/agents/app-registry-agent/{main\|group-*}` | GET / WS | read | registry slice + overlay |
+| `/agents/app-registry-agent/{main\|group-*}/update` | POST | **x-edgar-key** | overlay status for known slugs (unknown slugs are ignored, never created) |
+| `/agents/job-queue-agent/jobs` (`?host=`) · `/claim` · `/complete` | GET / POST | write needs key | jobs; another host's pen → 409 `locked` |
 
-Writes require the `WRITE_KEY` secret in header `x-edgar-key` (set with `wrangler secret put`, never in git).
-
-## 3. Diagram
+## 4. Diagram
 ```mermaid
 flowchart LR
   subgraph Hosts
-    S[Mac Studio] -->|heartbeat every 5 min| W
-    M[Mac Mini] -->|heartbeat| W
-    A[MacBook Air] -->|heartbeat| W
-    B[Box / Linux] -->|heartbeat| W
+    S[Mac Studio launchd 60 s] --> W
+    M[Mac Mini launchd 60 s] --> W
+    A[MacBook Air launchd 60 s] --> W
+    B[Box systemd timer / nohup 60 s] --> W
   end
-  W[Worker edgar-ai-apps] --> H[(HostStatusAgent x4)]
-  W --> R[(AppRegistryAgent)]
-  W --> J[(JobQueueAgent)]
-  W --> UI["/ control room + /app/slug pages"]
-  H -. WebSocket live .-> UI
-  R -. live .-> UI
-  J -. live .-> UI
-  E[Edgar browser] --> UI
-  REG[registry.json built from Edgar's AI Applications folders] --> R
+  REG[build-registry.py → src/registry.json  AUTHORITATIVE] --> W
+  W[Worker edgar-ai-apps] --> H[(HostStatusAgent ×4)]
+  W --> R[(AppRegistryAgent main)]
+  W --> RG[(AppRegistryAgent group-* ×5)]
+  W --> J[(JobQueueAgent jobs)]
+  H -. WS .-> UI["/ · /topology · /group/* · /app/*"]
+  RG -. WS slice .-> UI
+  J -. WS .-> UI
+  ACC{{Cloudflare Access: / and /topology after domain}} -.-> UI
 ```
 
-## 4. Content: app groups (from the Studio container)
-| Group | Apps |
-|---|---|
-| `01-core-hubs` (GbotAR0, Chaucer, ...) | 7 |
-| `01-core-hubs/gbotar0-apps` | 23 |
-| `01-core-hubs/chaucer-apps` | 70 |
-| `02-independent-bot-apps` | 15 |
-| `03-extraneous-desktop-and-icloud-apps` | 52 |
-| **Total** | **167** (30 private, 15 quarantined) |
+## 5. Registry rules
+- `scripts/build-registry.py` reads `Edgar's AI Applications/00-schematics-and-audit/APPS-REGISTRY.json` and writes `src/registry.json`. It runs on **every deploy** (`npm run deploy` predeploy hook and `./run.exe --deploy`). If the source file is missing, it keeps the existing bundle.
+- The Worker treats the bundle as authoritative on every deploy (each agent re-asserts it on start) and on every `/api/registry` call.
+- No `paths`, `keeps`, file contents or secrets are serialized. AGNG2 (15 entries) = **name + pointer-only flag only**. 30 personal apps are masked `private-app-NN`.
 
-AGNG2 is **pointer-only**: name + flag, never content, paths or secrets.
+## 6. Heartbeat + resume
+- Cadence: 60 s (≈5,760 requests/day for 4 hosts, well inside the Free plan's 100k/day). 5 min is acceptable if battery or cost ever matters (`StartInterval 300`).
+- On every successful beat, `state/LAST_EDGE.json` gets `heartbeat.lastSuccess`. It is always written in `~/.edgar-ai-apps/state/`, and best-effort in the app folder (launchd may lack Full Disk Access for ~/Desktop). After a gap of more than 5 min, it also records `resumedAfterGapSec` and `heldJobs`. On resume, the host continues the pens it still holds; it never claims a job held elsewhere (no double-claiming).
+- Schedulers, side by side: `launchd/com.edgar.aiapps.heartbeat.plist` (Macs), `systemd/edgar-aiapps-heartbeat.{service,timer}` (box, user units), nohup loop fallback.
 
-## 5. Project folder (same on every host, inside `Edgar's AI Applications/`)
-```
-edgardaiappswebsite/
-  src/index.ts          Worker + 3 agents + HTML
-  src/registry.json     generated app registry
-  scripts/              build-registry.py, heartbeat.sh, install-heartbeat.sh, ws-verify.mjs
-  launchd/              com.edgar.aiapps.heartbeat.plist (Macs)
-  state/                LAST_EDGE.json (resume point)
-  wrangler.jsonc        bindings, migrations, custom-domain route (on after purchase)
-  run.exe               --status --checklist --heartbeat --deploy --resume --ollama
-  README.md  SOP.md  MODUS_OPERANDI.md  HOST-CHECKLIST.md  SITE-SCHEMATIC.md
-```
+## 7. Naming hygiene
+- One public domain: **edgaraiapps.com**. One folder: **`edgardaiappswebsite/`** inside `Edgar's AI Applications/` on every host. **No parallel tree, no rename.**
 
-## 6. Security
-- Public pages are read-only status. No paths, PII, tokens or AGNG2 content are ever rendered.
-- All writes are key-protected (constant-time compare).
-- Recommended next: Cloudflare Access (Zero Trust, free) in front of `/` once the domain is live, so only you can see the control room.
+## 8. Security
+- Public read-only status now. **Next step after the domain:** Cloudflare Access (Zero Trust Free) self-hosted app on `edgaraiapps.com/` and `edgaraiapps.com/topology*`, policy *Allow → emails: edgar.delacruz9@icloud.com, de0la0cruz@gmail.com* (one-time PIN or Google). `/api/registry`, `/health`, `/agents/*` stay public for status checks and heartbeats. Writes stay behind `x-edgar-key` regardless.
 
-## 7. Deploy order
-1. Install Node/Wrangler/`agents` on all 4 hosts (in progress) and post the version chart.
-2. Domain purchase confirmed, then enable the `edgaraiapps.com` custom-domain route.
-3. `wrangler deploy`, then set `WRITE_KEY`.
-4. Install heartbeats on Studio, Mini, Air, Box; verify all 4 cards go green.
-5. Only then report LIVE.
-
-## 8. Open questions for Edgar
-- Public control room, or lock `/` behind Cloudflare Access (you only)?
-- Show private apps' names publicly, or hide them entirely?
+## 9. Deploy order
+1. Tooling on all 4 hosts (**done**: see HOST-CHECKLIST.md).
+2. iCloud Cloudflare account verified → buy `edgaraiapps.com` there (owner-approved).
+3. Auth for that account: `npx wrangler login` as edgar.delacruz9@icloud.com on Studio, **or** `CLOUDFLARE_API_TOKEN` (Workers Scripts:Edit, Account Settings:Read, Workers Routes / Zone:Edit for the domain) from that account.
+4. Uncomment the route → `./run.exe --deploy` (rebuilds registry, deploys, sets `WRITE_KEY`, writes new base_url).
+5. Point heartbeats at the new URL (`~/.edgar-ai-apps/base_url` on each host) and verify 4 green cards.
+6. Cloudflare Access on `/` and `/topology`.

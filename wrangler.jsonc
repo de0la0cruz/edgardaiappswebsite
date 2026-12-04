@@ -1,6 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "edgar-ai-apps",
+  // Deploy target: Edgar's iCloud Cloudflare account (edgar.delacruz9@icloud.com; pending email verification).
+  // v1 preview currently runs on the Gmail account (workers.dev) and is left untouched until this account is verified.
+  "account_id": "08b8873b6ed5b7cd18453ed2d2abb796",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -19,7 +22,8 @@
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["HostStatusAgent", "AppRegistryAgent", "JobQueueAgent"] }
   ]
-  // Custom domain — UNCOMMENT only after Edgar approves + buys the domain (Cloudflare Registrar):
+  // Custom domain — LOCKED to edgaraiapps.com (single domain; single folder edgardaiappswebsite/, no parallel tree).
+  // UNCOMMENT only after the purchase on the iCloud account is confirmed:
   // ,"routes": [ { "pattern": "edgaraiapps.com", "custom_domain": true } ]
   // Secret (never in git):  npx wrangler secret put WRITE_KEY
 }

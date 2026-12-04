@@ -22,7 +22,38 @@ once() {
   KEY="$(cat "$CFG/write_key" 2>/dev/null)"
   OUT="$(curl -s -m 15 -w ' http=%{http_code}' -X POST -H 'content-type: application/json' -H "x-edgar-key: $KEY" --data "$BODY" "$BASE/agents/host-status-agent/$H/heartbeat" | tr -d '\n')"
   echo "$(date '+%F %T %Z') $H $OUT" | tee -a "$LOG"
-  case "$OUT" in *'"ok": true'*) date '+%F %T %Z' > "$CFG/heartbeat.last";; esac
+  case "$OUT" in *'"ok": true'*)
+    date '+%F %T %Z' > "$CFG/heartbeat.last"
+    # Last-successful stamp → LAST_EDGE.json (always in ~/.edgar-ai-apps/state; best-effort in the app folder, which
+    # launchd may not reach without Full Disk Access). After sleep (>5 min gap) record the pens this host still holds,
+    # so the resume continues those jobs instead of claiming new ones (no double-claiming).
+    HELD="$(curl -s -m 10 "$BASE/agents/job-queue-agent/jobs?host=$H" 2>/dev/null)"
+    python3 - "$CFG" "$(cat "$CFG/app_dir" 2>/dev/null)" "$H" "$BASE" "$HELD" <<'PY' 2>/dev/null || true
+import json, os, sys, datetime
+cfg, app, host, base, held = sys.argv[1:6]
+now = datetime.datetime.now().astimezone()
+try: held = [j.get("id") for j in json.loads(held).get("held", [])]
+except Exception: held = None
+targets = [os.path.join(cfg, "state", "LAST_EDGE.json")] + ([os.path.join(app, "state", "LAST_EDGE.json")] if app else [])
+for p in targets:
+    try:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        try: e = json.load(open(p))
+        except Exception: e = {}
+        prev = (e.get("heartbeat") or {}).get("lastSuccess")
+        gap = None
+        if prev:
+            try: gap = (now - datetime.datetime.fromisoformat(prev)).total_seconds()
+            except Exception: pass
+        e["heartbeat"] = {"lastSuccess": now.isoformat(timespec="seconds"), "host": host, "url": base,
+                          "resumedAfterGapSec": int(gap) if gap and gap > 300 else None, "heldJobs": held,
+                          "rule": "on resume: continue heldJobs (same host re-claim is idempotent); never claim a job held by another host"}
+        tmp = p + ".tmp"; json.dump(e, open(tmp, "w"), indent=1); os.replace(tmp, p)
+    except Exception:
+        pass
+PY
+    ;;
+  esac
   if [ "$(wc -l < "$LOG")" -gt 2000 ]; then tail -500 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"; fi
   return 0
 }
