@@ -19,11 +19,11 @@ td.err{white-space:normal;max-width:260px;word-break:break-word}
 main{overflow-x:auto}
 .badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}
 .alive{color:var(--ok);border-color:var(--ok)}
-.stale{color:var(--warn);border-color:var(--warn)}
+.asleep{color:var(--none);border-color:var(--none)}
 .down{color:var(--bad);border-color:var(--bad)}
 .none{color:var(--none);border-color:var(--none)}
 .playable{color:var(--ok);border-color:var(--ok)}
 .no{color:var(--mut)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--none)}
-.dot.alive{background:var(--ok)}.dot.stale{background:var(--warn)}.dot.down{background:var(--bad)}
+.dot.alive{background:var(--ok)}.dot.asleep{background:#8b93a7}.dot.down{background:var(--bad)}
 footer{margin-top:14px;font-size:12px}
