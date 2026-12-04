@@ -1,0 +1,96 @@
+{
+ "schema": "gbotar0.playcard/v1",
+ "app_id": "edgardaiappswebsite",
+ "bot": "Grok Bot (owner control room)",
+ "title": "Edgar's AI Applications \u00b7 Owner Control Room",
+ "owner_commands": [
+  {
+   "cmd": "./run.exe --status",
+   "what": "status"
+  },
+  {
+   "cmd": "./run.exe --resume",
+   "what": "continue from LAST_EDGE"
+  },
+  {
+   "cmd": "approve domain",
+   "what": "buy edgaraiapps.com $10.46/yr then redeploy"
+  }
+ ],
+ "bot_commands": [
+  {
+   "cmd": "./run.exe --heartbeat"
+  },
+  {
+   "cmd": "./run.exe --install-heartbeat"
+  },
+  {
+   "cmd": "./run.exe --checklist"
+  },
+  {
+   "cmd": "./run.exe --deploy"
+  },
+  {
+   "cmd": "./run.exe --ollama \"prompt\""
+  },
+  {
+   "cmd": "python3 scripts/build-registry.py"
+  }
+ ],
+ "hosts": {
+  "studio": {
+   "machineId": "46e57831-ef46-426d-857d-81572bbb9e31",
+   "folder": "~/Desktop/Edgar's AI Applications/edgardaiappswebsite",
+   "role": "primary/canonical"
+  },
+  "mini": {
+   "machineId": "ec55850d-8914-40e2-afb3-bdf0e8476172",
+   "folder": "~/Desktop/Edgar's AI Applications/edgardaiappswebsite",
+   "role": "lean mirror (5 GB floor)"
+  },
+  "air": {
+   "machineId": "9a4a92f7-c8b9-4095-aca1-cbaf0587a54d",
+   "folder": "~/Desktop/Edgar's AI Applications/edgardaiappswebsite",
+   "role": "light mirror (nearly full)"
+  },
+  "box": {
+   "machineId": null,
+   "folder": "/workspace/edgars-ai-applications/edgardaiappswebsite",
+   "role": "build + mirror"
+  },
+  "icloud": {
+   "folder": "iCloud Drive/Edgar's AI Applications/edgardaiappswebsite",
+   "role": "source/docs mirror"
+  }
+ },
+ "references": {
+  "appsRegistry": "~/Desktop/Edgar's AI Applications/00-schematics-and-audit/APPS-REGISTRY.json (167 apps)",
+  "publicRegistry": "src/registry.json",
+  "pointerLinks": 173,
+  "rhizomeBridge": "~/Desktop/GbotAR0/00-Olympus/bridge/RHIZOME-BRIDGE.json",
+  "cosmosLedger": "GbotAR0/00-Olympus/cosmos/cosmos-ledger.jsonl (report VALID only)",
+  "agng2": "QUARANTINED pointer-only",
+  "cloudflare": {
+   "account": "de0la0cruz@gmail.com's Account",
+   "plan": "Workers Free",
+   "workersDev": "https://edgar-ai-apps.edgaraiapps.workers.dev",
+   "tunnel": "none on account (2026-12-03)",
+   "access": "not configured; recommended after domain"
+  },
+  "domain": {
+   "name": "edgaraiapps.com",
+   "status": "AVAILABLE (RDAP 404, 2026-12-03 21:08 ET) \u2014 NOT PURCHASED, awaiting owner approval",
+   "quotedPrice": "$10.46/yr Cloudflare Registrar"
+  },
+  "checklist": "HOST-CHECKLIST.md"
+ },
+ "guardrails": [
+  "zero deletions",
+  "fast-forward only",
+  "no force-push",
+  "AGNG2 pointer-only",
+  "no secrets in git/chat",
+  "no purchases by agents",
+  "Workers Free only"
+ ]
+}

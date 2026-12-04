@@ -1,0 +1,22 @@
+{
+  "name": "edgardaiappswebsite",
+  "version": "1.0.0",
+  "description": "Edgar's AI Applications \u2014 Owner Control Room (Cloudflare Workers + Agents SDK)",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "check": "tsc --noEmit",
+    "registry": "python3 scripts/build-registry.py"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "agents": "^0.34.1"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.0"
+  },
+  "private": true
+}

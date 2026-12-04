@@ -1,0 +1,8 @@
+{
+ "app": "edgardaiappswebsite",
+ "phase": "3-heartbeats+mirror",
+ "last_step": "deployed https://edgar-ai-apps.edgaraiapps.workers.dev (Free plan, via Cloudflare connector); box heartbeat verified live + WebSocket",
+ "next_step": "./run.exe --install-heartbeat on studio, mini, air; then ./run.exe --checklist on each; owner: approve/buy edgaraiapps.com then uncomment route + ./run.exe --deploy",
+ "timestamp": "2026-12-03T21:22:00-05:00",
+ "host": "box"
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "edgar-ai-apps",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [
+      { "name": "HostStatusAgent", "class_name": "HostStatusAgent" },
+      { "name": "AppRegistryAgent", "class_name": "AppRegistryAgent" },
+      { "name": "JobQueueAgent", "class_name": "JobQueueAgent" }
+    ]
+  },
+  // SQLite-backed Durable Objects (valid on Workers Free + Paid). Never edit old tags; add new ones.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["HostStatusAgent", "AppRegistryAgent", "JobQueueAgent"] }
+  ]
+  // Custom domain — UNCOMMENT only after Edgar approves + buys the domain (Cloudflare Registrar):
+  // ,"routes": [ { "pattern": "edgaraiapps.com", "custom_domain": true } ]
+  // Secret (never in git):  npx wrangler secret put WRITE_KEY
+}

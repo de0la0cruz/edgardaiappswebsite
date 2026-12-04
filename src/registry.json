@@ -1,0 +1,1944 @@
+{
+ "schema": "edgardaiappswebsite/registry@1",
+ "built": "2026-12-04T02:10:35+00:00",
+ "source_sha256": "7eb27a0ad94c4e06",
+ "count": 167,
+ "pointerLinks": 173,
+ "apps": [
+  {
+   "group": "01-core-hubs",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0",
+   "title": "gbotar0",
+   "role": "Hub / relay: SOPs, apps/* sub-apps, 00-Olympus RHIZOME-BRIDGE + Cosmos ledger, git-mesh",
+   "repo": "de0la0cruz/GbotAR0",
+   "head": "f503b49"
+  },
+  {
+   "group": "01-core-hubs",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer",
+   "title": "chaucer",
+   "role": "Archive + app suite (Apps/*, CONSOLIDATED-APPS, applications/*), Cosmos Organism, Gallery, conversation archives",
+   "repo": "de0la0cruz/chaucer-archive",
+   "head": "6605e6b"
+  },
+  {
+   "group": "01-core-hubs",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "chaucer-studio",
+   "title": "chaucer-studio",
+   "role": "Studio-only Chaucer snapshot copy (no .git)"
+  },
+  {
+   "group": "01-core-hubs",
+   "hosts": [
+    "mini",
+    "studio"
+   ],
+   "slug": "agng2-openai-codex-execution-prompt",
+   "title": "agng2-openai-codex-execution-prompt",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "01-core-hubs",
+   "hosts": [
+    "air",
+    "studio"
+   ],
+   "slug": "agng2-desktop",
+   "title": "agng2-desktop",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "01-core-hubs",
+   "hosts": [
+    "box"
+   ],
+   "slug": "agng2-box-frontier",
+   "title": "agng2-box-frontier",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "01-core-hubs",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "agng2-icloud",
+   "title": "agng2-icloud",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-agng2-maintainer",
+   "title": "bot-agng2-maintainer",
+   "role": "AGNG2 Maintainer bot",
+   "repo": "de0la0cruz/agng2-maintainer",
+   "head": "bdd4011"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-antigod-notgod-rhizombics-podcast",
+   "title": "bot-antigod-notgod-rhizombics-podcast",
+   "role": "AGNG podcast bot",
+   "repo": "de0la0cruz/antigod-notgod-rhizombics-podcast",
+   "head": "865029c"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-context-memory-bridge",
+   "title": "bot-context-memory-bridge",
+   "role": "Context/memory bridge",
+   "repo": "de0la0cruz/context-memory-bridge",
+   "head": "fd42cc1"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-email-calendar-ops",
+   "title": "bot-email-calendar-ops",
+   "role": "EMAIL bot",
+   "repo": "de0la0cruz/email-calendar-ops",
+   "head": "2174e9c"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-01",
+   "title": "Private app 01",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-gbotq1-queue-manager",
+   "title": "bot-gbotq1-queue-manager",
+   "role": "GbotQ1 queue manager",
+   "repo": "de0la0cruz/gbotq1-queue-manager",
+   "head": "d06fa61"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-gbots1-status-monitor",
+   "title": "bot-gbots1-status-monitor",
+   "role": "GbotS1 status monitor",
+   "repo": "de0la0cruz/gbots1-status-monitor",
+   "head": "e3cbeb0"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-latest-in-ai",
+   "title": "bot-latest-in-ai",
+   "role": "Latest in AI bot",
+   "repo": "de0la0cruz/latest-in-ai",
+   "head": "eb232e2"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-master-team-1",
+   "title": "bot-master-team-1",
+   "role": "Master Team 1",
+   "repo": "de0la0cruz/master-team-1",
+   "head": "b9830db"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-master-team-2",
+   "title": "bot-master-team-2",
+   "role": "Master Team 2",
+   "repo": "de0la0cruz/master-team-2",
+   "head": "e17cb95"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-master-team-3",
+   "title": "bot-master-team-3",
+   "role": "Master Team 3",
+   "repo": "de0la0cruz/master-team-3",
+   "head": "5dfb6dd"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-master-teams",
+   "title": "bot-master-teams",
+   "role": "Master Teams group",
+   "repo": "de0la0cruz/master-teams",
+   "head": "f6f1ffb"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-pornotheologist",
+   "title": "bot-pornotheologist",
+   "role": "pornotheologist bot",
+   "repo": "de0la0cruz/pornotheologist",
+   "head": "706d072"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "bot-regex-bot",
+   "title": "bot-regex-bot",
+   "role": "REGEX bot",
+   "repo": "de0la0cruz/regex-bot",
+   "head": "afe5d75"
+  },
+  {
+   "group": "02-independent-bot-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-02",
+   "title": "Private app 02",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-agng2-maintainer",
+   "title": "gbotar0/agng2-maintainer",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-antigod-notgod-rhizombics-podcast",
+   "title": "gbotar0/antigod-notgod-rhizombics-podcast",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-claude-backend-bridge",
+   "title": "gbotar0/claude-backend-bridge",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-context-memory-bridge",
+   "title": "gbotar0/context-memory-bridge",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-email-calendar-ops",
+   "title": "gbotar0/email-calendar-ops",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-03",
+   "title": "Private app 03",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-four-host-ops",
+   "title": "gbotar0/four-host-ops",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-gbot-s1-status-monitor",
+   "title": "gbotar0/gbot-s1-status-monitor",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-gbotq1-queue-manager",
+   "title": "gbotar0/gbotq1-queue-manager",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-github-security-sync",
+   "title": "gbotar0/github-security-sync",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-icloud-sync-app",
+   "title": "gbotar0/icloud-sync-app",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-latest-in-ai",
+   "title": "gbotar0/latest-in-ai",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-master-task-list",
+   "title": "gbotar0/master-task-list",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-master-teams",
+   "title": "gbotar0/master-teams",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-memory-archive",
+   "title": "gbotar0/memory-archive",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-podcast-weekly-ai",
+   "title": "gbotar0/podcast-weekly-ai",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-pornotheologist",
+   "title": "gbotar0/pornotheologist",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-publishing-skeleton",
+   "title": "gbotar0/publishing-skeleton",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-regex",
+   "title": "gbotar0/regex",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-room-playcard",
+   "title": "gbotar0/room-playcard",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-social-posting",
+   "title": "gbotar0/social-posting",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-status-and-queues",
+   "title": "gbotar0/status-and-queues",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/gbotar0-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "gbotar0-voice-live-transcript",
+   "title": "gbotar0/voice-live-transcript",
+   "role": "GbotAR0 sub-app (manifest-linked)"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-agent-board",
+   "title": "chaucer/agent-board",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-ai-tree",
+   "title": "chaucer/ai-tree",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-aikido-security",
+   "title": "chaucer/aikido-security",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-answering-bell",
+   "title": "chaucer/answering-bell",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-application-calendar-deck",
+   "title": "chaucer/application-calendar-deck",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-archive-and-ledger",
+   "title": "chaucer/archive-and-ledger",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-archive-vault",
+   "title": "chaucer/archive-vault",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-assignment-atelier",
+   "title": "chaucer/assignment-atelier",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-audit-trail",
+   "title": "chaucer/audit-trail",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-backend-progress",
+   "title": "chaucer/backend-progress",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-04",
+   "title": "Private app 04",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-calendar-atelier",
+   "title": "chaucer/calendar-atelier",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-completed-hall",
+   "title": "chaucer/completed-hall",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-conductors-podium",
+   "title": "chaucer/conductors-podium",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-05",
+   "title": "Private app 05",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-conversation-archive",
+   "title": "chaucer/conversation-archive",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-cosmos-desk",
+   "title": "chaucer/cosmos-desk",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-cosmos-underground",
+   "title": "chaucer/cosmos-underground",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-critical-list",
+   "title": "chaucer/critical-list",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-daily-personality-quiz",
+   "title": "chaucer/daily-personality-quiz",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-daily-rhythm-desk",
+   "title": "chaucer/daily-rhythm-desk",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-daily-series-stage",
+   "title": "chaucer/daily-series-stage",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-daily-updates",
+   "title": "chaucer/daily-updates",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-06",
+   "title": "Private app 06",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-07",
+   "title": "Private app 07",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-08",
+   "title": "Private app 08",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-09",
+   "title": "Private app 09",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-entropy-the-game",
+   "title": "chaucer/entropy-the-game",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-essay-engine-room",
+   "title": "chaucer/essay-engine-room",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-10",
+   "title": "Private app 10",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-11",
+   "title": "Private app 11",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-12",
+   "title": "Private app 12",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-hosts-watchtower",
+   "title": "chaucer/hosts-watchtower",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-13",
+   "title": "Private app 13",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-invitation-desk",
+   "title": "chaucer/invitation-desk",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-14",
+   "title": "Private app 14",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-latest-in-ai",
+   "title": "chaucer/latest-in-ai",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-les-bonheurs",
+   "title": "chaucer/les-bonheurs",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-les-bonheurs-podcast",
+   "title": "chaucer/les-bonheurs-podcast",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-linkedin-influencer-desk",
+   "title": "chaucer/linkedin-influencer-desk",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-master-task-list",
+   "title": "chaucer/master-task-list",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-meditating-inside-the-storm",
+   "title": "chaucer/meditating-inside-the-storm",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-15",
+   "title": "Private app 15",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-16",
+   "title": "Private app 16",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-mushroom-channel",
+   "title": "chaucer/mushroom-channel",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-narration-studio",
+   "title": "chaucer/narration-studio",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-ollama-engine-room",
+   "title": "chaucer/ollama-engine-room",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-operating-library",
+   "title": "chaucer/operating-library",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-operations-console",
+   "title": "chaucer/operations-console",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-operations-deck",
+   "title": "chaucer/operations-deck",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-17",
+   "title": "Private app 17",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-philosophy-schools",
+   "title": "chaucer/philosophy-schools",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-podcast-video-posting",
+   "title": "chaucer/podcast-video-posting",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-posting-command",
+   "title": "chaucer/posting-command",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-psychology-philosophy-jobs",
+   "title": "chaucer/psychology-philosophy-jobs",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-qubit-gates-playground",
+   "title": "chaucer/qubit-gates-playground",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-18",
+   "title": "Private app 18",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-sibling-channels",
+   "title": "chaucer/sibling-channels",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-six-surfaces",
+   "title": "chaucer/six-surfaces",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-sop-modus-operandi",
+   "title": "chaucer/sop-modus-operandi",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-star-one",
+   "title": "chaucer/star-one",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-the-application-calendar",
+   "title": "chaucer/the-application-calendar",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-the-doctrine",
+   "title": "chaucer/the-doctrine",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-the-listening-hall",
+   "title": "chaucer/the-listening-hall",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-the-motifs",
+   "title": "chaucer/the-motifs",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-the-play-card-app",
+   "title": "chaucer/the-play-card-app",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-the-replica",
+   "title": "chaucer/the-replica",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-the-two-chairs-psychology-philosophy-jobs",
+   "title": "chaucer/the-two-chairs-psychology-philosophy-jobs",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "chaucer-video-atelier",
+   "title": "chaucer/video-atelier",
+   "role": "Chaucer sub-app"
+  },
+  {
+   "group": "01-core-hubs/chaucer-apps",
+   "hosts": [
+    "air",
+    "box",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-19",
+   "title": "Private app 19",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "air",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-20",
+   "title": "Private app 20",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "private-app-21",
+   "title": "Private app 21",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "gbotar0-status-tracker",
+   "title": "gbotar0-status-tracker",
+   "role": "Status tracker",
+   "repo": "de0la0cruz/gbotar0-status-tracker",
+   "head": "8a5808c"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "edgars-life-feed",
+   "title": "edgars-life-feed",
+   "role": "Life feed site",
+   "repo": "de0la0cruz/edgars-life-feed",
+   "head": "012b1d4 (site/)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "air",
+    "mini",
+    "studio"
+   ],
+   "slug": "master-task-list",
+   "title": "master-task-list",
+   "role": "Master Task List (2 worktrees)",
+   "repo": "de0la0cruz/master-task-list",
+   "head": "d137630/cd627cd (studio) 4029238/463e0ab"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "regex-bot-desktop",
+   "title": "regex-bot-desktop",
+   "role": "REGEX desktop clone",
+   "repo": "de0la0cruz/regex-bot",
+   "head": "afe5d75"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "air",
+    "mini",
+    "studio"
+   ],
+   "slug": "private-app-22",
+   "title": "Private app 22",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "air",
+    "mini"
+   ],
+   "slug": "aphorism-reel",
+   "title": "aphorism-reel",
+   "role": "Aphorism Reel",
+   "repo": "de0la0cruz/aphorism-reel",
+   "head": "fc0af7ca"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini"
+   ],
+   "slug": "capp0",
+   "title": "capp0",
+   "role": "Capp0 (local git, branch codex/capp0-app, no remote)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "sapp0",
+   "title": "sapp0",
+   "role": "Sapp0 (local git, no remote)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini",
+    "studio"
+   ],
+   "slug": "agng-posting",
+   "title": "agng-posting",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "agng-posting-app",
+   "title": "agng-posting-app",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "agng-mistral",
+   "title": "agng-mistral",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "mistral-agng2",
+   "title": "mistral-agng2",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "agng-rhizome-production",
+   "title": "agng-rhizome-production",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini"
+   ],
+   "slug": "agng-rhizome-publishing-audit",
+   "title": "agng-rhizome-publishing-audit",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini"
+   ],
+   "slug": "agng-rhizome-six-video-tranches",
+   "title": "agng-rhizome-six-video-tranches",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini"
+   ],
+   "slug": "agng2-archive-phase1",
+   "title": "agng2-archive-phase1",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini"
+   ],
+   "slug": "agng2-bodysearch",
+   "title": "agng2-bodysearch",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "air",
+    "mini",
+    "studio"
+   ],
+   "slug": "muse-ai",
+   "title": "muse-ai",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "air",
+    "mini",
+    "studio"
+   ],
+   "slug": "olympus",
+   "title": "olympus",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini",
+    "studio"
+   ],
+   "slug": "charm",
+   "title": "charm",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "air",
+    "studio"
+   ],
+   "slug": "latest-in-ai-desktop",
+   "title": "latest-in-ai-desktop",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "sapp0-operations",
+   "title": "sapp0-operations",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini"
+   ],
+   "slug": "capp0-app",
+   "title": "capp0-app",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "french-woman-podcast",
+   "title": "french-woman-podcast",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "playing-god",
+   "title": "playing-god",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "private-app-23",
+   "title": "Private app 23",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "air",
+    "mini"
+   ],
+   "slug": "consolidated-apps",
+   "title": "consolidated-apps",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "air"
+   ],
+   "slug": "codex",
+   "title": "codex",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "air"
+   ],
+   "slug": "autoposting",
+   "title": "autoposting",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini"
+   ],
+   "slug": "private-app-24",
+   "title": "Private app 24",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "chaucer-shards",
+   "title": "chaucer-shards",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "mini-offload-archives",
+   "title": "mini-offload-archives",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "anima-renaissance",
+   "title": "anima-renaissance",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "le-droit-de-revenir",
+   "title": "le-droit-de-revenir",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "private-app-25",
+   "title": "Private app 25",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini"
+   ],
+   "slug": "x-posts",
+   "title": "x-posts",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "mini"
+   ],
+   "slug": "extra-extra",
+   "title": "extra-extra",
+   "role": "Desktop work folder/app (no git)"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "icloud-agng-modern-writing-sources",
+   "title": "icloud-agng-modern-writing-sources",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "icloud-agng-posting-continuations",
+   "title": "icloud-agng-posting-continuations",
+   "role": "AGNG2 \u2014 QUARANTINED, pointer-only (no content mirrored)",
+   "quarantined": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "icloud-chaucer",
+   "title": "icloud-chaucer",
+   "role": "iCloud Drive folder"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "icloud-latest-in-ai",
+   "title": "icloud-latest-in-ai",
+   "role": "iCloud Drive folder"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "icloud-muse-ai",
+   "title": "icloud-muse-ai",
+   "role": "iCloud Drive folder"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "private-app-26",
+   "title": "Private app 26",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "icloud-regex-source",
+   "title": "icloud-regex-source",
+   "role": "iCloud Drive folder"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "icloud-regex-generations-canon",
+   "title": "icloud-regex-generations-canon",
+   "role": "iCloud Drive folder"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "icloud-rhizome-26-100",
+   "title": "icloud-rhizome-26-100",
+   "role": "iCloud Drive folder"
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "private-app-27",
+   "title": "Private app 27",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "private-app-28",
+   "title": "Private app 28",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "private-app-29",
+   "title": "Private app 29",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  },
+  {
+   "group": "03-extraneous-desktop-and-icloud-apps",
+   "hosts": [
+    "studio"
+   ],
+   "slug": "private-app-30",
+   "title": "Private app 30",
+   "role": "Private (title hidden on public site)",
+   "private": true
+  }
+ ]
+}

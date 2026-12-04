@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+dist/
+.dev.vars
+.dev.vars.*
+*.secret
+.env
+.env.*
+state/*.local.json
+state/heartbeat.log

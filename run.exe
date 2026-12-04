@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# run.exe — edgardaiappswebsite (Owner Control Room) launcher. Chaucer pattern; resumable from state/LAST_EDGE.json.
+#   ./run.exe --status            project + host status (node/wrangler/auth/heartbeat/deploy URL)
+#   ./run.exe --checklist         print HOST-CHECKLIST.md row for THIS host (real commands)
+#   ./run.exe --heartbeat         send one heartbeat now (uses ~/.edgar-ai-apps/{base_url,write_key})
+#   ./run.exe --install-heartbeat install ~/.edgar-ai-apps/heartbeat.sh (+ launchd on macOS, nohup loop on box)
+#   ./run.exe --deploy            npm ci (if needed) + wrangler deploy  (needs `npx wrangler login` or CLOUDFLARE_API_TOKEN)
+#   ./run.exe --resume            read state/LAST_EDGE.json and continue at next_step
+#   ./run.exe --ollama "prompt"   load README/SOP/TASKS into local Ollama (:11434 → :11450) and ask
+# Policy: zero deletions; never prints secrets; AGNG2 pointer-only; never force-push.
+APP="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; export APP
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
+command -v python3 >/dev/null 2>&1 || { echo "run.exe: python3 required" >&2; exit 127; }
+exec python3 - "$@" <<'PYEOF'
+import os, sys, json, subprocess, platform, shutil, datetime, urllib.request
+APP=os.environ["APP"]; HOME=os.path.expanduser("~"); CFG=os.path.join(HOME,".edgar-ai-apps")
+EDGE=os.path.join(APP,"state","LAST_EDGE.json")
+def now(): return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+def sh(c,t=60):
+    try: r=subprocess.run(c,shell=True,capture_output=True,text=True,timeout=t,cwd=APP); return r.returncode,(r.stdout+r.stderr).strip()
+    except Exception as e: return 1,str(e)
+def host():
+    if platform.system()!="Darwin": return "box"
+    n=sh("scutil --get ComputerName")[1].lower()
+    return "studio" if "studio" in n else "mini" if "mini" in n else "air" if ("air" in n or "macbook" in n) else "studio"
+H=host()
+def rd(p,d=""):
+    try: return open(p).read().strip()
+    except Exception: return d
+def edge(): 
+    try: return json.load(open(EDGE))
+    except Exception: return {}
+def save_edge(**kw):
+    e=edge(); e.update(kw); e["timestamp"]=now(); e["host"]=H
+    os.makedirs(os.path.dirname(EDGE),exist_ok=True); json.dump(e,open(EDGE,"w"),indent=1); return e
+def ver(c):
+    rc,o=sh(c,40); return o.splitlines()[-1].strip() if rc==0 and o else "no"
+def free_gib():
+    s=shutil.disk_usage(HOME); return round(s.free/2**30,1)
+def ollama():
+    for port in (11434,11450):
+        try:
+            d=json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/tags",timeout=3)); return port,[m["name"] for m in d.get("models",[])]
+        except Exception: pass
+    return None,[]
+def facts():
+    base=rd(os.path.join(CFG,"base_url"))
+    hb_installed = os.path.exists(os.path.join(CFG,"heartbeat.sh")) and (
+        (H!="box" and os.path.exists(os.path.join(HOME,"Library/LaunchAgents/com.edgar.aiapps.heartbeat.plist"))) or
+        (H=="box" and sh("pgrep -f 'edgar-ai-apps/heartbeat.sh --loop'")[0]==0))
+    last=rd(os.path.join(CFG,"heartbeat.last"))
+    return {
+     "host":H,"node":ver("node -v"),"npm":ver("npm -v"),
+     "wrangler":ver("[ -x node_modules/.bin/wrangler ] && node_modules/.bin/wrangler --version"),
+     "agents":(json.load(open(os.path.join(APP,"node_modules/agents/package.json")))["version"] if os.path.exists(os.path.join(APP,"node_modules/agents/package.json")) else "no"),
+     "cloudflared":ver("command -v cloudflared >/dev/null && cloudflared --version 2>&1 | head -1"),
+     "cf_auth":("yes (env token)" if os.environ.get("CLOUDFLARE_API_TOKEN") else ("yes (wrangler login)" if sh("[ -x node_modules/.bin/wrangler ] && node_modules/.bin/wrangler whoami 2>&1 | grep -q 'associated with the email'")[0]==0 else "no")),
+     "project":"yes" if os.path.exists(os.path.join(APP,"src","index.ts")) else "no",
+     "write_key":"yes" if os.path.exists(os.path.join(CFG,"write_key")) else "no",
+     "base_url":base or "not set (awaiting deploy)","heartbeat_installed":"yes" if hb_installed else "no",
+     "heartbeat_last":last or "never","free_gib":free_gib(),"ollama":ollama()}
+args=sys.argv[1:]; cmd=args[0] if args else "--status"
+if cmd=="--status":
+    f=facts(); e=edge()
+    print(json.dumps({"app":"edgardaiappswebsite",**f,"last_edge":{k:e.get(k) for k in ("phase","last_step","next_step","timestamp")}},indent=1)); sys.exit(0)
+if cmd=="--checklist":
+    f=facts(); o=f["ollama"]
+    row=[H,f["node"],f["npm"],f["wrangler"],f["agents"],f["cloudflared"],f["project"],f["heartbeat_installed"],f["heartbeat_last"],f"{f['free_gib']} GiB",(f"up :{o[0]} ({len(o[1])} models)" if o[0] else "down")]
+    print("| "+" | ".join(str(x) for x in row)+" |"); sys.exit(0)
+if cmd=="--heartbeat":
+    rc,o=sh(f"bash '{os.path.join(APP,'scripts','heartbeat.sh')}' --once",60); print(o); save_edge(last_step=f"heartbeat {H} rc={rc}"); sys.exit(rc)
+if cmd=="--install-heartbeat":
+    rc,o=sh(f"bash '{os.path.join(APP,'scripts','install-heartbeat.sh')}'",60); print(o); save_edge(last_step=f"install-heartbeat {H} rc={rc}"); sys.exit(rc)
+if cmd=="--deploy":
+    if not os.path.isdir(os.path.join(APP,"node_modules")): print(sh("npm ci --no-audit --no-fund || npm install --no-audit --no-fund",900)[1][-800:])
+    rc,o=sh("node_modules/.bin/wrangler whoami 2>&1",60)
+    if not os.environ.get("CLOUDFLARE_API_TOKEN") and "associated with the email" not in o:
+        print("AUTH NEEDED: run `cd \"%s\" && npx wrangler login` (browser, sign in with Google as de0la0cruz@gmail.com), then rerun ./run.exe --deploy"%APP)
+        save_edge(phase="3-deploy",last_step="deploy blocked: no Cloudflare auth",next_step="npx wrangler login, then ./run.exe --deploy"); sys.exit(3)
+    rc,o=sh("node_modules/.bin/wrangler deploy 2>&1",600); print(o[-2500:])
+    url=next((w for w in o.split() if w.startswith("https://") and "workers.dev" in w),"")
+    if rc==0 and url:
+        os.makedirs(CFG,exist_ok=True); open(os.path.join(CFG,"base_url"),"w").write(url+"\n")
+        kp=os.path.join(CFG,"write_key")
+        if os.path.exists(kp):
+            r=subprocess.run(["node_modules/.bin/wrangler","secret","put","WRITE_KEY"],input=rd(kp),capture_output=True,text=True,cwd=APP); print("secret WRITE_KEY:", "set" if r.returncode==0 else "FAILED")
+        save_edge(phase="3-deploy",last_step=f"deployed {url}",next_step="./run.exe --install-heartbeat on each host, then verify")
+    sys.exit(rc)
+if cmd=="--resume":
+    e=edge()
+    if not e: print("no state/LAST_EDGE.json"); sys.exit(1)
+    print("LAST_EDGE:",json.dumps(e,indent=1)); nxt=(e.get("next_step") or "")
+    print("NEXT:",nxt)
+    for flag in ("--deploy","--install-heartbeat","--heartbeat","--checklist"):
+        if flag in nxt and "--no-exec" not in args:
+            print(f"resuming → ./run.exe {flag}"); os.execvp("bash",["bash",os.path.join(APP,"run.exe"),flag])
+    print("next step is manual/owner action; nothing auto-executed."); sys.exit(0)
+if cmd=="--ollama":
+    prompt=" ".join(args[1:]) or "Read the context and tell me the next step from LAST_EDGE."
+    port,models=ollama()
+    if not port: print("Ollama not reachable on :11434/:11450"); sys.exit(2)
+    pref=["qwen3-coder:30b","qwen2.5:7b-instruct","gemma4:12b","qwen2.5:3b-instruct","qwen2.5:1.5b-instruct","mistral"]
+    model=os.environ.get("OLLAMA_MODEL") or next((p for p in pref if p in models),None) or next((m for m in models if "embed" not in m),models[0] if models else None)
+    if H=="mini" and "qwen3-coder:30b" in models and not os.environ.get("OLLAMA_MODEL"): model=next((p for p in pref[1:] if p in models),model)
+    ctx="\n\n".join(f"### {n}\n{rd(os.path.join(APP,n))[:6000]}" for n in ("README.md","SOP.md","TASKS.json","state/LAST_EDGE.json"))
+    body={"model":model,"stream":False,"messages":[{"role":"system","content":"You are the edgardaiappswebsite worker on host "+H+". Follow SOP strictly: zero deletions, no secrets, AGNG2 pointer-only, no purchases. Context:\n"+ctx},{"role":"user","content":prompt}],"options":{"num_ctx":8192}}
+    req=urllib.request.Request(f"http://127.0.0.1:{port}/api/chat",data=json.dumps(body).encode(),headers={"content-type":"application/json"})
+    try: out=json.load(urllib.request.urlopen(req,timeout=int(os.environ.get("OLLAMA_TIMEOUT","600"))))["message"]["content"]
+    except Exception as ex: print("ollama error:",ex); sys.exit(1)
+    print(f"[{H} · {model} @ :{port}]\n{out}"); save_edge(last_step=f"ollama consult on {H} ({model})"); sys.exit(0)
+print("usage: ./run.exe --status|--checklist|--heartbeat|--install-heartbeat|--deploy|--resume|--ollama \"prompt\""); sys.exit(1)
+PYEOF

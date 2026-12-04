@@ -1,0 +1,109 @@
+{
+ "schema": "edgardaiappswebsite.tasks/v1",
+ "app": "edgardaiappswebsite",
+ "updated": "2026-12-03",
+ "hosts": {
+  "studio": {
+   "machineId": "46e57831-ef46-426d-857d-81572bbb9e31",
+   "folder": "~/Desktop/Edgar's AI Applications/edgardaiappswebsite",
+   "role": "primary/canonical"
+  },
+  "mini": {
+   "machineId": "ec55850d-8914-40e2-afb3-bdf0e8476172",
+   "folder": "~/Desktop/Edgar's AI Applications/edgardaiappswebsite",
+   "role": "lean mirror (5 GB floor)"
+  },
+  "air": {
+   "machineId": "9a4a92f7-c8b9-4095-aca1-cbaf0587a54d",
+   "folder": "~/Desktop/Edgar's AI Applications/edgardaiappswebsite",
+   "role": "light mirror (nearly full)"
+  },
+  "box": {
+   "machineId": null,
+   "folder": "/workspace/edgars-ai-applications/edgardaiappswebsite",
+   "role": "build + mirror"
+  },
+  "icloud": {
+   "folder": "iCloud Drive/Edgar's AI Applications/edgardaiappswebsite",
+   "role": "source/docs mirror"
+  }
+ },
+ "references": {
+  "appsRegistry": "~/Desktop/Edgar's AI Applications/00-schematics-and-audit/APPS-REGISTRY.json (167 apps)",
+  "publicRegistry": "src/registry.json",
+  "pointerLinks": 173,
+  "rhizomeBridge": "~/Desktop/GbotAR0/00-Olympus/bridge/RHIZOME-BRIDGE.json",
+  "cosmosLedger": "GbotAR0/00-Olympus/cosmos/cosmos-ledger.jsonl (report VALID only)",
+  "agng2": "QUARANTINED pointer-only",
+  "cloudflare": {
+   "account": "de0la0cruz@gmail.com's Account",
+   "plan": "Workers Free",
+   "workersDev": "https://edgar-ai-apps.edgaraiapps.workers.dev",
+   "tunnel": "none on account (2026-12-03)",
+   "access": "not configured; recommended after domain"
+  },
+  "domain": {
+   "name": "edgaraiapps.com",
+   "status": "AVAILABLE (RDAP 404, 2026-12-03 21:08 ET) \u2014 NOT PURCHASED, awaiting owner approval",
+   "quotedPrice": "$10.46/yr Cloudflare Registrar"
+  },
+  "checklist": "HOST-CHECKLIST.md"
+ },
+ "tasks": [
+  {
+   "id": "EAW-01",
+   "title": "Domain availability check (no purchase)",
+   "status": "done"
+  },
+  {
+   "id": "EAW-02",
+   "title": "Scaffold Worker + Agents SDK (3 SQLite DOs)",
+   "status": "done"
+  },
+  {
+   "id": "EAW-03",
+   "title": "Owner control room / + /app/<slug> pages from 167-app registry",
+   "status": "done"
+  },
+  {
+   "id": "EAW-04",
+   "title": "Install node/wrangler/agents per-project on studio, mini, air, box",
+   "status": "done"
+  },
+  {
+   "id": "EAW-05",
+   "title": "Deploy to workers.dev (Free plan) + WRITE_KEY secret",
+   "status": "done"
+  },
+  {
+   "id": "EAW-06",
+   "title": "Heartbeats on all 4 hosts, verified live + WebSocket",
+   "status": "in-progress"
+  },
+  {
+   "id": "EAW-07",
+   "title": "Public GitHub repo + GbotAR0 pointer link",
+   "status": "in-progress"
+  },
+  {
+   "id": "EAW-08",
+   "title": "Mirror to Mini, Air, iCloud, box",
+   "status": "in-progress"
+  },
+  {
+   "id": "EAW-09",
+   "title": "Buy edgaraiapps.com (owner-approved), uncomment route, redeploy",
+   "status": "blocked-owner"
+  },
+  {
+   "id": "EAW-10",
+   "title": "Cloudflare Access policy for / after domain",
+   "status": "todo"
+  },
+  {
+   "id": "EAW-11",
+   "title": "wrangler login or CLOUDFLARE_API_TOKEN on Studio for local ./run.exe --deploy",
+   "status": "blocked-owner"
+  }
+ ]
+}
