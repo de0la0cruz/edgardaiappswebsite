@@ -12,7 +12,11 @@ if [ "$(uname)" = "Darwin" ]; then
   sed "s#__HOME__#$HOME#g" "$APP/launchd/com.edgar.aiapps.heartbeat.plist" > "$PL"
   launchctl bootout "gui/$(id -u)/com.edgar.aiapps.heartbeat" 2>/dev/null || true
   launchctl bootstrap "gui/$(id -u)" "$PL"
-  echo "launchd: com.edgar.aiapps.heartbeat loaded (every 60 s)"
+  if ! launchctl print "gui/$(id -u)/com.edgar.aiapps.heartbeat" >/dev/null; then
+    echo "launchd verify FAILED: com.edgar.aiapps.heartbeat did not print after bootstrap" >&2
+    exit 1
+  fi
+  echo "launchd: com.edgar.aiapps.heartbeat loaded (every 60 s); verified with launchctl print"
 elif command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
   U="$HOME/.config/systemd/user"; mkdir -p "$U"
   cp "$APP/systemd/edgar-aiapps-heartbeat.service" "$APP/systemd/edgar-aiapps-heartbeat.timer" "$U/"
