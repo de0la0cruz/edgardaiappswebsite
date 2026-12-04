@@ -3,7 +3,7 @@
 Owner control room for **Edgar's AI Applications**. v2, 2026-12-03 ~9:45 PM ET. v1 was approved as-is. The 7 improvements below
 are additive (nothing removed) and are now the modus operandi.
 **Status:** v1 preview is live at https://edgar-ai-apps.edgaraiapps.workers.dev (Gmail Cloudflare account). v2 is built and passes local tests
-(28/28). **Not deployed yet.** The production deploy targets the **iCloud Cloudflare account `08b8873b6ed5b7cd18453ed2d2abb796`**, which is
+(28/28). **Not deployed yet.** v3 (box, this folder) adds host tone `asleep` (grey) once a beat is at or past the existing 15-minute warn window (`900` s; the 3-minute / `180` s freshness window is unchanged). `bad` is only for a reported host `error` or silence longer than 6 hours (`21600` s). Unknown `/app/{slug}` now returns HTTP 404. The production deploy targets the **iCloud Cloudflare account `08b8873b6ed5b7cd18453ed2d2abb796`**, which is
 pending email verification. **Domain locked to `edgaraiapps.com`**. It gets bought on that account by the owner-approved path, not by an agent.
 
 ## 1. Stack
@@ -29,8 +29,9 @@ pending email verification. **Domain locked to `edgaraiapps.com`**. It gets boug
 | `/` | GET | public now → **Access later** | control room: 4 host cards, registry grid, job feed (live WS) |
 | `/topology` (alias `/rhizome`) | GET | public now → **Access later** | live graph hosts → groups → apps. Pure projection of the registry plus the existing host WebSocket stream; **no new storage** |
 | `/group/{facet}` | GET | public | one group's apps + hosts; subscribes **only** to `group-{facet}` and its hosts |
-| `/app/{slug}` | GET | public | one of 167 app pages |
+| `/app/{slug}` | GET | public | one of 167 app pages; unknown slug → HTTP 404 |
 | `/api/registry` | GET | public | the bundled `registry.json`, served verbatim with header `x-registry-built` |
+| `/api/host-status` | GET | public | classify a host tone (`ok` / `warn` / `asleep` / `bad`) from `ageSec` (or `lastHeartbeat`), `ollamaUp`, `error`. Same function HostStatusAgent GET uses for `status` |
 | `/health` | GET | public | `{ok, apps, writeKeyConfigured}` |
 | `/agents/host-status-agent/{host}` | GET / WS | read-only sockets | live host state |
 | `/agents/host-status-agent/{host}/heartbeat` | POST | **x-edgar-key** | heartbeat |

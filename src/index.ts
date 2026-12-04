@@ -28,13 +28,39 @@ function authorized(req: Request, env: Env): boolean {
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.slice(0, max) : v == null ? "" : String(v).slice(0, max));
 const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : Number.isFinite(Number(v)) ? Number(v) : null);
 
+// Host freshness windows (seconds), as already used on the v2 cards:
+//   ok window  = 180  (3 min) — green when a fresh beat also has Ollama up
+//   warn window = 900  (15 min)
+// Past the warn window a host is "asleep" (grey), not "bad".
+// "bad" only when the host reports an error, or it has been silent more than 6 hours.
+const HOST_OK_SEC = 180;
+const HOST_WARN_SEC = 900;
+const HOST_SILENT_BAD_SEC = 6 * 3600;
+type HostTone = "ok" | "warn" | "asleep" | "bad";
+function classifyHostStatus(s: { lastHeartbeat?: string | null; ollamaUp?: boolean; error?: string | null }, now = Date.now()): HostTone {
+  if (s && s.error) return "bad";
+  const t = s && s.lastHeartbeat ? Date.parse(s.lastHeartbeat) : NaN;
+  const age = Number.isFinite(t) ? (now - t) / 1000 : Number.POSITIVE_INFINITY;
+  if (age > HOST_SILENT_BAD_SEC) return "bad";
+  if (age >= HOST_WARN_SEC) return "asleep";
+  if (age < HOST_OK_SEC) return s && s.ollamaUp ? "ok" : "warn";
+  return "warn";
+}
+function hostAgeSec(s: { lastHeartbeat?: string | null }, now = Date.now()): number | null {
+  const t = s && s.lastHeartbeat ? Date.parse(s.lastHeartbeat) : NaN;
+  return Number.isFinite(t) ? (now - t) / 1000 : null;
+}
+const HOST_TONE_JS = `const HOST_OK_SEC=${HOST_OK_SEC},HOST_WARN_SEC=${HOST_WARN_SEC},HOST_SILENT_BAD_SEC=${HOST_SILENT_BAD_SEC};
+function hostTone(s){if(s&&s.error)return'bad';const age=s&&s.lastHeartbeat?(Date.now()-Date.parse(s.lastHeartbeat))/1000:1e9;if(age>HOST_SILENT_BAD_SEC)return'bad';if(age>=HOST_WARN_SEC)return'asleep';if(age<HOST_OK_SEC)return(s&&s.ollamaUp)?'ok':'warn';return'warn'}`;
+
 // ───────────────────────── HostStatusAgent (instances: studio | mini | air | box)
 type HostState = {
   host: string; hostname: string; freeDiskGiB: number | null; ollamaUp: boolean; lastRun: string;
   runningApps: string[]; models: string[]; lastHeartbeat: string | null; beats: number;
+  error: string | null;
 };
 export class HostStatusAgent extends Agent<Env, HostState> {
-  initialState: HostState = { host: "", hostname: "", freeDiskGiB: null, ollamaUp: false, lastRun: "", runningApps: [], models: [], lastHeartbeat: null, beats: 0 };
+  initialState: HostState = { host: "", hostname: "", freeDiskGiB: null, ollamaUp: false, lastRun: "", runningApps: [], models: [], lastHeartbeat: null, beats: 0, error: null };
 
   onStart() {
     this.sql`CREATE TABLE IF NOT EXISTS heartbeats (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, body TEXT NOT NULL)`;
@@ -53,6 +79,7 @@ export class HostStatusAgent extends Agent<Env, HostState> {
         lastRun: str(b.lastRun, 120), runningApps: Array.isArray(b.runningApps) ? b.runningApps.slice(0, 60).map((x: unknown) => str(x, 80)) : [],
         models: Array.isArray(b.models) ? b.models.slice(0, 30).map((x: unknown) => str(x, 80)) : [],
         lastHeartbeat: at, beats: (this.state.beats || 0) + 1,
+        error: str(b.error, 200) || null,
       };
       this.sql`INSERT INTO heartbeats (at, body) VALUES (${at}, ${JSON.stringify(s)})`;
       this.sql`DELETE FROM heartbeats WHERE id NOT IN (SELECT id FROM heartbeats ORDER BY id DESC LIMIT 500)`;
@@ -61,7 +88,8 @@ export class HostStatusAgent extends Agent<Env, HostState> {
     }
     if (req.method === "GET") {
       const recent = this.sql<{ at: string }>`SELECT at FROM heartbeats ORDER BY id DESC LIMIT 10`;
-      return json({ ...this.state, host: this.name, recent: recent.map((r) => r.at) });
+      const snap = { ...this.state, host: this.name };
+      return json({ ...snap, recent: recent.map((r) => r.at), status: classifyHostStatus(snap), ageSec: hostAgeSec(snap) });
     }
     return json({ ok: false, error: "method not allowed" }, 405);
   }
@@ -176,15 +204,15 @@ header{padding:18px 20px;border-bottom:1px solid #222838;display:flex;gap:12px;a
 .muted{color:#8b93a7;font-size:13px}main{padding:16px 20px;max-width:1200px;margin:auto}h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#8b93a7;margin:22px 0 10px}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.card{background:#131722;border:1px solid #222838;border-radius:12px;padding:14px}
 .card h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:#555}
-.ok{background:#2ecc71}.warn{background:#f1c40f}.bad{background:#e74c3c}.kv{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}
+.ok{background:#2ecc71}.warn{background:#f1c40f}.asleep{background:#8b93a7}.bad{background:#e74c3c}.kv{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}
 .apps{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.app{display:block;text-decoration:none;color:inherit;background:#131722;border:1px solid #222838;border-radius:10px;padding:10px;font-size:13px}
 .app:hover{border-color:#4a6cf7}.tag{font-size:11px;padding:1px 6px;border-radius:6px;background:#222838;color:#aab;margin-left:4px}.q{background:#4a1d1d;color:#f99}
 input{background:#131722;border:1px solid #222838;color:#e6e8ee;border-radius:8px;padding:8px 10px;width:100%;max-width:360px}a{color:#8fb0ff}`;
 
-function page(title: string, body: string, script = "") {
+function page(title: string, body: string, script = "", status = 200) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><style>${CSS}</style></head><body>${body}${script ? `<script>${script}</script>` : ""}</body></html>`,
-    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
 function dashboard() {
@@ -196,17 +224,17 @@ function dashboard() {
 <div class="kv"><span>Last heartbeat</span><b id="hb-${h}">never</b></div><div class="kv"><span>Running apps</span><b id="ra-${h}">—</b></div>
 <div class="kv"><span>Heartbeats</span><b id="n-${h}">0</b></div><div class="muted" id="lr-${h}"></div></div>`).join("");
   const body = `<header><h1>Edgar's AI Applications · Owner Control Room</h1><span class="muted">live via Cloudflare Durable Objects · <span id="conn">connecting…</span></span>${NAV}</header><main>
-<h2>Hosts</h2><div class="grid">${hostCards}</div>
+<h2>Hosts</h2><p class="muted">Green = fresh (&lt; 3 min, Ollama up) · yellow = warn · grey = asleep (past 15 min) · red = error or silent &gt; 6 h</p><div class="grid">${hostCards}</div>
 <h2>Registry · <span id="regc">${apps.length}</span> apps · ${(REGISTRY as any).pointerLinks} pointer links · groups: ${esc(groups.join(", "))}</h2>
 <div class="grid"><div class="card"><h3>Jobs</h3><div class="kv"><span>Claimed (pen held)</span><b id="jc">0</b></div><div class="kv"><span>Completed</span><b id="jd">0</b></div><div class="muted" id="jl">no jobs yet</div></div>
 <div class="card"><h3>Policy</h3><div class="muted">Zero deletions · fast-forward only · AGNG2 pointer-only · writes need owner key · registry built ${esc((REGISTRY as any).built)}</div></div></div>
 <h2>Apps</h2><input id="f" placeholder="Filter apps…"><div class="grid apps" style="margin-top:10px">${grid}</div></main>`;
-  const script = `const H=${JSON.stringify(HOSTS)};const $=i=>document.getElementById(i);
+  const script = `${HOST_TONE_JS}
+const H=${JSON.stringify(HOSTS)};const $=i=>document.getElementById(i);
 function ago(t){if(!t)return'never';const s=(Date.now()-Date.parse(t))/1000;return s<90?Math.round(s)+'s ago':s<5400?Math.round(s/60)+'m ago':Math.round(s/3600)+'h ago'}
 const last={};function renderHost(h,s){if(!s)return;last[h]=s;$('disk-'+h).textContent=s.freeDiskGiB==null?'—':s.freeDiskGiB.toFixed(1)+' GiB';$('ol-'+h).textContent=s.ollamaUp?'up'+(s.models&&s.models.length?' · '+s.models.length+' models':''):'down';
 $('ra-'+h).textContent=(s.runningApps||[]).length;$('n-'+h).textContent=s.beats||0;$('lr-'+h).textContent=s.lastRun||'';tick()}
-function tick(){for(const h of H){const s=last[h];$('hb-'+h).textContent=ago(s&&s.lastHeartbeat);const age=s&&s.lastHeartbeat?(Date.now()-Date.parse(s.lastHeartbeat))/1000:1e9;
-$('d-'+h).className='dot '+(age<180?(s.ollamaUp?'ok':'warn'):age<900?'warn':'bad')}}setInterval(tick,5000);
+function tick(){for(const h of H){const s=last[h];$('hb-'+h).textContent=ago(s&&s.lastHeartbeat);$('d-'+h).className='dot '+hostTone(s)}}setInterval(tick,5000);
 function renderJobs(s){if(!s)return;$('jc').textContent=s.claimed;$('jd').textContent=s.completed;if(s.last)$('jl').textContent='last: '+s.last.id+' · '+s.last.host+' · '+s.last.status+' · '+ago(s.last.at)}
 let open=0;function ws(path,fn){const p=(location.protocol==='https:'?'wss://':'ws://')+location.host+path;const w=new WebSocket(p);
 w.onopen=()=>{open++;$('conn').textContent='live ('+open+' sockets)'};w.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='cf_agent_state')fn(m.state)}catch{}};
@@ -220,7 +248,7 @@ $('f').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAl
 
 function appPage(slug: string) {
   const a = (REGISTRY as any).apps.find((x: any) => x.slug === slug);
-  if (!a) return page("Not found", `<main><h1>No app “${esc(slug)}”</h1><p><a href="/">← control room</a></p></main>`);
+  if (!a) return page("Not found", `<main><h1>No app “${esc(slug)}”</h1><p><a href="/">← control room</a></p></main>`, "", 404);
   const body = `<header><h1>${esc(a.title)}</h1><span class="muted"><a href="/">← control room</a></span></header><main><div class="grid">
 <div class="card"><h3>Overview</h3><div class="kv"><span>Group</span><b>${esc(a.group)}</b></div><div class="kv"><span>Hosts</span><b>${esc(a.hosts.join(", ") || "—")}</b></div>
 ${a.repo ? `<div class="kv"><span>Repo</span><b><a href="https://github.com/${esc(a.repo)}">${esc(a.repo)}</a></b></div><div class="kv"><span>HEAD</span><b>${esc(a.head)}</b></div>` : ""}
@@ -242,10 +270,11 @@ function groupPage(name: string) {
   const body = `<header><h1>Group · ${esc(name)}</h1><span class="muted">${apps.length} apps · facet instance <code>group-${esc(name)}</code> · <span id="conn">connecting…</span></span>${NAV}</header><main>
 <h2>Hosts in this slice</h2><div class="grid">${hosts.map((h) => `<div class="card"><h3>${h.toUpperCase()} <span class="dot" id="d-${h}"></span></h3><div class="kv"><span>Last heartbeat</span><b id="hb-${h}">…</b></div></div>`).join("")}</div>
 <h2>Apps</h2><div class="grid apps">${apps.map((a) => `<a class="app" href="/app/${esc(a.slug)}"><b>${esc(a.title)}</b>${a.quarantined ? '<span class="tag q">AGNG2 pointer</span>' : ""}${a.private ? '<span class="tag">private</span>' : ""}<div class="muted">${esc(a.hosts.join(", "))}</div><div class="muted" id="lv-${esc(a.slug)}"></div></a>`).join("")}</div></main>`;
-  const script = `const $=i=>document.getElementById(i);let open=0;
+  const script = `${HOST_TONE_JS}
+const $=i=>document.getElementById(i);let open=0;
 function ws(p,fn){const w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+p);w.onopen=()=>{open++;$('conn').textContent='live ('+open+')'};
 w.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='cf_agent_state')fn(m.state)}catch{}};w.onclose=()=>{open--;setTimeout(()=>ws(p,fn),3000)}}
-function host(h,s){if(!s||!s.lastHeartbeat)return;const age=(Date.now()-Date.parse(s.lastHeartbeat))/1000;$('hb-'+h).textContent=Math.round(age)+'s ago';$('d-'+h).className='dot '+(age<180?'ok':age<900?'warn':'bad')}
+function host(h,s){if(!s)return;$('hb-'+h).textContent=s.lastHeartbeat?(Math.round((Date.now()-Date.parse(s.lastHeartbeat))/1000)+'s ago'):'never';$('d-'+h).className='dot '+hostTone(s)}
 for(const h of ${JSON.stringify(hosts)}){fetch('/agents/host-status-agent/'+h).then(r=>r.json()).then(s=>host(h,s));ws('/agents/host-status-agent/'+h,s=>host(h,s))}
 function overlay(){fetch('/agents/app-registry-agent/group-${name}').then(r=>r.json()).then(d=>{for(const a of d.apps||[])if(a.live){const el=$('lv-'+a.slug);if(el)el.textContent=a.live.status+(a.live.note?' · '+a.live.note:'')}})}
 overlay();ws('/agents/app-registry-agent/group-${name}',overlay);`;
@@ -257,8 +286,9 @@ function topologyPage() {
   const facets = Object.keys(FACETS);
   const data = { hosts: HOSTS, facets, apps: REG_APPS.map((a) => ({ s: a.slug, t: a.title, f: facetOf(a.group), h: a.hosts, q: !!a.quarantined, p: !!a.private })) };
   const body = `<header><h1>Rhizome topology</h1><span class="muted">hosts → groups → apps · ${REG_APPS.length} apps · <span id="conn">connecting…</span></span>${NAV}</header>
-<main style="max-width:none"><svg id="g" width="100%" style="background:#0f1219;border:1px solid #222838;border-radius:12px"></svg><p class="muted">Click an app node to open its page. Green = heartbeat &lt; 3 min.</p></main>`;
-  const script = `const D=${JSON.stringify(data)};const NS='http://www.w3.org/2000/svg';const svg=document.getElementById('g');
+<main style="max-width:none"><svg id="g" width="100%" style="background:#0f1219;border:1px solid #222838;border-radius:12px"></svg><p class="muted">Click an app node to open its page. Green = heartbeat &lt; 3 min · yellow = warn · grey = asleep (past 15 min) · red = error or silent &gt; 6 h.</p></main>`;
+  const script = `${HOST_TONE_JS}
+const D=${JSON.stringify(data)};const NS='http://www.w3.org/2000/svg';const svg=document.getElementById('g');
 const W=Math.max(900,svg.clientWidth||900),rowH=13,H=Math.max(520,D.apps.length*rowH+40);svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('height',H);
 const X=[90,W*0.36,W*0.62];const pos={};const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
 const edges=el('g',{}),nodes=el('g',{});
@@ -272,8 +302,8 @@ for(const a of sorted){const[p,q]=[pos['f:'+a.f],pos['a:'+a.s]];if(p&&q)el('path
 D.hosts.forEach(h=>{const[x,y]=pos['h:'+h];el('circle',{cx:x,cy:y,r:22,fill:'#444',id:'n-'+h},nodes);const t=el('text',{x:x,y:y+4,'text-anchor':'middle',fill:'#fff','font-size':11},nodes);t.textContent=h});
 D.facets.forEach(f=>{const[x,y]=pos['f:'+f];el('rect',{x:x-8,y:y-9,width:16,height:18,rx:4,fill:'#4a6cf7'},nodes);const t=el('text',{x:x+14,y:y+4,fill:'#cdd5ee','font-size':12},nodes);t.textContent=f+' ('+D.apps.filter(a=>a.f===f).length+')'});
 for(const a of sorted){const[x,y]=pos['a:'+a.s];const g=el('a',{href:'/app/'+a.s},nodes);el('circle',{cx:x,cy:y,r:3.5,fill:a.q?'#e74c3c':a.p?'#8b93a7':'#2ecc71'},g);const t=el('text',{x:x+8,y:y+3.5,fill:'#aab','font-size':10},g);t.textContent=a.t}
-let open=0;function paint(h,s){const c=document.getElementById('n-'+h);if(!c||!s||!s.lastHeartbeat)return;const age=(Date.now()-Date.parse(s.lastHeartbeat))/1000;c.setAttribute('fill',age<180?(s.ollamaUp?'#27ae60':'#d4ac0d'):age<900?'#d4ac0d':'#c0392b');
-document.querySelectorAll('path[data-h="'+h+'"]').forEach(p=>p.setAttribute('stroke',age<180?'#2e7d4f':'#5a4a1d'))}
+let open=0;function paint(h,s){const c=document.getElementById('n-'+h);if(!c||!s)return;const tone=hostTone(s);c.setAttribute('fill',{ok:'#27ae60',warn:'#d4ac0d',asleep:'#8b93a7',bad:'#c0392b'}[tone]);
+document.querySelectorAll('path[data-h="'+h+'"]').forEach(p=>p.setAttribute('stroke',tone==='ok'?'#2e7d4f':tone==='asleep'?'#555c6e':'#5a4a1d'))}
 for(const h of D.hosts){fetch('/agents/host-status-agent/'+h).then(r=>r.json()).then(s=>paint(h,s));
 (function ws(){const w=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/agents/host-status-agent/'+h);w.onopen=()=>{open++;document.getElementById('conn').textContent='live ('+open+' sockets)'};
 w.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='cf_agent_state')paint(h,m.state)}catch{}};w.onclose=()=>{open--;setTimeout(ws,3000)}})()}`;
@@ -302,6 +332,14 @@ export default {
     if (url.pathname === "/" || url.pathname === "/index.html") return dashboard();
     if (parts[0] === "app" && parts[1]) return appPage(decodeURIComponent(parts[1]));
     if (url.pathname === "/api/registry") { const r = json(REGISTRY); r.headers.set("x-registry-built", (REGISTRY as any).built); return r; } // bundle = authoritative
+    if (url.pathname === "/api/host-status") {
+      const ageRaw = url.searchParams.get("ageSec");
+      const ageSec = ageRaw != null && ageRaw !== "" ? Number(ageRaw) : NaN;
+      const lastHeartbeat = Number.isFinite(ageSec) ? new Date(Date.now() - ageSec * 1000).toISOString() : (url.searchParams.get("lastHeartbeat") || null);
+      const ollamaUp = /^(1|true|yes)$/i.test(url.searchParams.get("ollamaUp") || "");
+      const error = url.searchParams.get("error") || null;
+      return json({ status: classifyHostStatus({ lastHeartbeat, ollamaUp, error }), okSec: HOST_OK_SEC, warnSec: HOST_WARN_SEC, silentBadSec: HOST_SILENT_BAD_SEC });
+    }
     if (url.pathname === "/topology" || url.pathname === "/rhizome") return topologyPage();
     if (parts[0] === "group" && parts[1]) return groupPage(decodeURIComponent(parts[1]));
     if (url.pathname === "/health") return json({ ok: true, app: "edgardaiappswebsite", apps: (REGISTRY as any).count, writeKeyConfigured: !!env.WRITE_KEY });

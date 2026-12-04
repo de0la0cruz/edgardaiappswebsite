@@ -15,6 +15,9 @@ ok "alias /rhizome"              'curl -s $B/rhizome | grep -q "Rhizome topology
 ok "group page chaucer-apps"     'curl -s $B/group/chaucer-apps | grep -q "Group · chaucer-apps"'
 ok "unknown group handled"       'curl -s $B/group/nope | grep -q "No group"'
 ok "app page"                    'curl -s $B/app/gbotar0 | grep -q "<h1>gbotar0"'
+ok "unknown app page 404"        '[ "$(curl -s -o /dev/null -w %{http_code} $B/app/no-such-app)" = "404" ]'
+ok "dashboard asleep legend"     'curl -s $B/ | grep -q "grey = asleep"'
+ok "host tones ok/warn/asleep/bad" 'python3 -c "import json,urllib.request;B=\"$B\";st=lambda q:json.load(urllib.request.urlopen(B+\"/api/host-status?\"+q))[\"status\"];assert st(\"ageSec=10&ollamaUp=1\")==\"ok\" and st(\"ageSec=10\")==\"warn\" and st(\"ageSec=200\")==\"warn\" and st(\"ageSec=899\")==\"warn\" and st(\"ageSec=900\")==\"asleep\" and st(\"ageSec=21600\")==\"asleep\" and st(\"ageSec=21601\")==\"bad\" and st(\"ageSec=10&ollamaUp=1&error=boom\")==\"bad\""'
 ok "registry main = 167"         '[ "$(curl -s $B/agents/app-registry-agent/main | J "d[\"count\"],len(d[\"apps\"])")" = "167 167" ]'
 ok "legacy registry instance"    '[ "$(curl -s $B/agents/app-registry-agent/registry | J "len(d[\"apps\"])")" = "167" ]'
 SUM=0; for f in 01-core-hubs gbotar0-apps chaucer-apps 02-independent-bot-apps 03-extraneous-desktop-and-icloud-apps; do n=$(curl -s $B/agents/app-registry-agent/group-$f | J 'len(d["apps"])'); echo "      facet group-$f = $n"; SUM=$((SUM+n)); done
@@ -30,10 +33,13 @@ CJ=$(python3 -c "import json;print(next((a['slug'] for a in json.load(open('src/
 curl -s -XPOST -H "$K" -d "{\"apps\":[{\"slug\":\"$CJ\",\"status\":\"running\",\"host\":\"studio\"}]}" $B/agents/app-registry-agent/group-chaucer-apps/update >/dev/null
 ok "overlay visible in facet ($CJ)" 'curl -s $B/agents/app-registry-agent/group-chaucer-apps | grep -q "\"running\""'
 ok "write without key → 401"     '[ "$(curl -s -o /dev/null -w %{http_code} -XPOST -d "{}" $B/agents/host-status-agent/box/heartbeat)" = "401" ]'
+curl -s -XPOST -H "$K" -d '{"hostname":"air","error":"test-error"}' $B/agents/host-status-agent/air/heartbeat >/dev/null
+ok "reported error is bad"       '[ "$(curl -s $B/agents/host-status-agent/air | J "d[\"status\"]")" = "bad" ]'
 node scripts/ws-verify.mjs "$B" box 20 > "$T/ws.json" & WS=$!; sleep 2
 mkdir -p "$T/home/.edgar-ai-apps"; echo "$KEY" > "$T/home/.edgar-ai-apps/write_key"; echo "$B" > "$T/home/.edgar-ai-apps/base_url"; echo "$T/app" > "$T/home/.edgar-ai-apps/app_dir"; mkdir -p "$T/app/state"
 HOME="$T/home" EDGAR_HOST=box bash scripts/heartbeat.sh --once > "$T/hb.out"; wait $WS
 ok "heartbeat.sh → 200"          'grep -q "http=200" "$T/hb.out"'
+ok "fresh box beat ok or warn"   'python3 -c "import json,urllib.request;d=json.load(urllib.request.urlopen(\"$B/agents/host-status-agent/box\"));assert d[\"status\"] in (\"ok\",\"warn\"), d.get(\"status\")"'
 ok "WebSocket broadcast"         'grep -q "\"ok\":true" "$T/ws.json"'
 ok "LAST_EDGE stamp (home state)" 'python3 -c "import json;e=json.load(open(\"$T/home/.edgar-ai-apps/state/LAST_EDGE.json\"));assert e[\"heartbeat\"][\"lastSuccess\"] and e[\"heartbeat\"][\"heldJobs\"]==[]"'
 ok "LAST_EDGE stamp (app folder)" 'python3 -c "import json;e=json.load(open(\"$T/app/state/LAST_EDGE.json\"));assert e[\"heartbeat\"][\"host\"]==\"box\""'
