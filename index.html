@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Heartbeat Monitor</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Heartbeat Monitor</h1>
+  <p class="sub">Every app and every agent. Times in ET (America/Detroit). Data comes only from real beats.</p>
+</header>
+<div id="banner" class="banner" hidden></div>
+<section id="summary" class="summary" aria-live="polite"></section>
+<section class="controls">
+  <label>Show
+    <select id="f-kind">
+      <option value="all">apps + agents</option>
+      <option value="agent">agents</option>
+      <option value="app">apps</option>
+    </select>
+  </label>
+  <label>Status
+    <select id="f-status">
+      <option value="all">all</option>
+      <option value="alive">alive</option>
+      <option value="stale">stale</option>
+      <option value="down">down</option>
+      <option value="none">no heartbeat yet</option>
+    </select>
+  </label>
+  <label>Search <input id="f-q" type="search" placeholder="name or slug"></label>
+  <span id="source" class="muted"></span>
+</section>
+<section id="hosts-wrap" hidden>
+  <h2>Hosts</h2>
+  <div id="hosts" class="hosts"></div>
+</section>
+<main>
+  <table id="grid">
+    <thead>
+      <tr>
+        <th>Name</th><th>Kind</th><th>Slug</th><th>Host</th><th>Version</th>
+        <th>Last beat (ET)</th><th>Uptime</th><th>User</th><th>Ollama</th><th>Playable</th><th>Status</th><th>Error</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p id="empty" class="muted" hidden>Nothing matches the filters.</p>
+</main>
+<footer class="muted">
+  alive = last beat within 10 min with no error. stale = 10 to 60 min. down = over 60 min, or the beat reported an error.
+  Private entries show only "private, alive / stale / down".
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
