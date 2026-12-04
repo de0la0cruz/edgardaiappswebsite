@@ -1,8 +1,8 @@
 {
  "app": "edgardaiappswebsite",
- "phase": "4-live",
- "last_step": "LIVE on https://edgar-ai-apps.edgaraiapps.workers.dev (Workers Free); heartbeats verified from studio, mini, air, box (HTTP 200 + WebSocket); repo de0la0cruz/edgardaiappswebsite; GbotAR0 pointer aa28b42",
- "next_step": "owner: approve + buy edgaraiapps.com ($10.46/yr Cloudflare Registrar), then uncomment route in wrangler.jsonc and redeploy; optional: Cloudflare Access on /; optional: npx wrangler login on Studio for ./run.exe --deploy",
- "timestamp": "2026-12-03T21:27:00-05:00",
+ "phase": "5-v2-built",
+ "last_step": "v2 schematic (t3882u) built + tested 28/28 on box and Studio (commit 4be1ad8); v1 preview still live on Gmail account workers.dev; master-task-list task 55 queued; SOP-EdgarAIAppsWebsite-ModusOperandi.md in GbotAR0",
+ "next_step": "owner: verify iCloud Cloudflare account 08b8873b6ed5b7cd18453ed2d2abb796 and buy edgaraiapps.com there; then `npx wrangler login` as edgar.delacruz9@icloud.com (or export CLOUDFLARE_API_TOKEN from that account) on Studio, uncomment the route in wrangler.jsonc, ./run.exe --deploy, update ~/.edgar-ai-apps/base_url on all 4 hosts, then Cloudflare Access on / and /topology",
+ "timestamp": "2026-12-03T21:36:00-05:00",
  "host": "studio"
 }
