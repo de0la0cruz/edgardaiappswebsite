@@ -11,8 +11,8 @@ For each entry: name, kind, slug, host, version, last beat time in ET (America/D
 | Status | Rule (set at the top of `app.js`) |
 |---|---|
 | alive | last beat 10 min ago or less, no error |
-| stale | last beat more than 10 min and up to 60 min ago (also a beat dated in the future) |
-| down | last beat more than 60 min ago, or the beat carries an error |
+| asleep | no beat for more than 10 min and up to 6 h: the Mac is asleep or off. Not GREEN, still counts against LIVE |
+| down | silent for more than 6 h, or the beat reported an error (also a beat dated in the future) |
 | no heartbeat yet | there is no beat for that entry |
 
 - `playable` is shown only when the status is alive and the real beat says `userPlayable === true` or `ollamaPlayable === true`. Nothing else makes it playable.
@@ -26,7 +26,7 @@ For each entry: name, kind, slug, host, version, last beat time in ET (America/D
 - Apps (`registry.json`): a read-only snapshot of `edgardaiappswebsite/src/registry.json` (167 apps, built 2026-12-04T02:10:35+00:00). On the website the page reads `/api/registry` first and falls back to the snapshot. Private apps already come masked from the registry as `private-app-NN`.
 
 ## Privacy
-Entries marked private (the private seat and every `private-app-NN`) show only "private, alive", "private, stale" or "private, down". Host, version, uptime, playable flags and error text are hidden. A private beat must be posted under the entry's registry slug (`private-app-NN`, or `private-seat` for the seat). Beat names are never shown, so a beat posted under any other slug is only counted.
+Entries marked private (the private seat and every `private-app-NN`) show only "private, alive", "private, asleep" or "private, down". Host, version, uptime, playable flags and error text are hidden. A private beat must be posted under the entry's registry slug (`private-app-NN`, or `private-seat` for the seat). Beat names are never shown, so a beat posted under any other slug is only counted.
 
 ## Beat format (same fields GbotAR0's beat POST takes)
 ```json

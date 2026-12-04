@@ -3,8 +3,8 @@
  * Never invents a beat. No beat => "no heartbeat yet". */
 (function (root) {
   "use strict";
-  var STALE_SEC = 600;   // > 10 min since last beat => stale
-  var DOWN_SEC = 3600;   // > 60 min since last beat (or a reported error) => down
+  var STALE_SEC = 600;   // > 10 min since last beat => asleep (Mac asleep or off; still not LIVE)
+  var DOWN_SEC = 21600;  // > 6 h silent (or a reported error) => down, same as /topology
   var TZ = "America/Detroit";
   var REFRESH_MS = 30000;
 
@@ -16,12 +16,12 @@
     var t = parseAt(beat.at);
     if (t === null) return { status: "none", ageSec: null, reason: "beat has no valid time" };
     var age = (nowMs - t) / 1000;
-    if (age < -60) return { status: "stale", ageSec: 0, reason: "beat time is in the future (clock skew)" };
+    if (age < -60) return { status: "down", ageSec: 0, reason: "beat time is in the future (clock skew)" };
     if (age < 0) age = 0;
     var err = typeof beat.error === "string" ? beat.error.trim() : (beat.error ? "error" : "");
     if (err) return { status: "down", ageSec: age, reason: "beat reported an error" };
-    if (age > DOWN_SEC) return { status: "down", ageSec: age, reason: "no beat for over 60 min" };
-    if (age > STALE_SEC) return { status: "stale", ageSec: age, reason: "no beat for over 10 min" };
+    if (age > DOWN_SEC) return { status: "down", ageSec: age, reason: "silent for over 6 h" };
+    if (age > STALE_SEC) return { status: "asleep", ageSec: age, reason: "no beat for over 10 min (asleep or off)" };
     return { status: "alive", ageSec: age, reason: "" };
   }
 
@@ -68,7 +68,7 @@
   }
 
   function summarize(rows) {
-    var s = { total: rows.length, alive: 0, stale: 0, down: 0, none: 0, playable: 0 };
+    var s = { total: rows.length, alive: 0, asleep: 0, down: 0, none: 0, playable: 0 };
     rows.forEach(function (r) { s[r.status]++; if (r.playable) s.playable++; });
     return s;
   }
@@ -152,7 +152,7 @@
   function tdNode(n) { var e = document.createElement("td"); e.appendChild(n); return e; }
   function yn(v) { return v === true ? "yes" : (v === false ? "no" : "—"); }
 
-  var STATUS_WORD = { alive: "alive", stale: "stale", down: "down", none: "no heartbeat yet" };
+  var STATUS_WORD = { alive: "alive", asleep: "asleep", down: "down", none: "no heartbeat yet" };
 
   function render() {
     var now = Date.now();
@@ -169,7 +169,7 @@
 
     var s = summarize(rows), sum = $("summary");
     sum.textContent = "";
-    [["Entries", s.total], ["alive", s.alive], ["stale", s.stale], ["down", s.down], ["no heartbeat yet", s.none], ["playable", s.playable]].forEach(function (p) {
+    [["Entries", s.total], ["alive", s.alive], ["asleep", s.asleep], ["down", s.down], ["no heartbeat yet", s.none], ["playable", s.playable]].forEach(function (p) {
       var d = document.createElement("div"); d.className = "tile";
       var b = document.createElement("b"); b.textContent = p[1]; d.appendChild(b); d.appendChild(document.createTextNode(p[0])); sum.appendChild(d);
     });
@@ -210,7 +210,7 @@
         tr.appendChild(tdNode(r.playable ? badge("playable", "playable") : (b ? badge("not playable", "no") : badge("—", "no"))));
         statusNode = badge(STATUS_WORD[r.status], r.status);
         tr.appendChild(tdNode(statusNode));
-        tr.appendChild(td(b && b.error ? String(b.error).slice(0, 200) : (r.status === "stale" || r.status === "down") && r.reason ? r.reason : "—", "err"));
+        tr.appendChild(td(b && b.error ? String(b.error).slice(0, 200) : (r.status === "asleep" || r.status === "down") && r.reason ? r.reason : "—", "err"));
       }
       statusNode.title = r.reason || "";
       body.appendChild(tr);

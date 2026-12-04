@@ -26,7 +26,7 @@
     <select id="f-status">
       <option value="all">all</option>
       <option value="alive">alive</option>
-      <option value="stale">stale</option>
+      <option value="asleep">asleep</option>
       <option value="down">down</option>
       <option value="none">no heartbeat yet</option>
     </select>
@@ -51,8 +51,8 @@
   <p id="empty" class="muted" hidden>Nothing matches the filters.</p>
 </main>
 <footer class="muted">
-  alive = last beat within 10 min with no error. stale = 10 to 60 min. down = over 60 min, or the beat reported an error.
-  Private entries show only "private, alive / stale / down".
+  alive = last beat within 10 min with no error. asleep = no beat for over 10 min (Mac asleep or off; still counts against LIVE). down = silent over 6 h, or the beat reported an error.
+  Private entries show only "private, alive / asleep / down".
 </footer>
 <script src="app.js"></script>
 </body>
