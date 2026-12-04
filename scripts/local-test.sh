@@ -50,6 +50,26 @@ ok "held pens ?host=box"         '[ "$(curl -s "$B/agents/job-queue-agent/jobs?h
 HOME="$T/home" EDGAR_HOST=box bash scripts/heartbeat.sh --once >/dev/null
 ok "stamp records held pen"      'python3 -c "import json;assert json.load(open(\"$T/home/.edgar-ai-apps/state/LAST_EDGE.json\"))[\"heartbeat\"][\"heldJobs\"]==[\"j1\"]"'
 ok "complete by holder"          'curl -s -XPOST -H "$K" -d "{\"id\":\"j1\",\"host\":\"box\",\"status\":\"done\"}" $B/agents/job-queue-agent/jobs/complete | grep -q done'
+# ── heartbeat agent + /api/heartbeats + /monitor (beat POST is public: no key header on purpose)
+HB="$B/agents/app-heartbeat-agent"; PB(){ curl -s -o /dev/null -w %{http_code} -XPOST -d "$2" "$HB/$1/beat"; }
+ok "beat: app ($CJ)"   '[ "$(PB $CJ "{\"kind\":\"app\",\"host\":\"studio\",\"version\":\"1.2.3\",\"userPlayable\":true,\"uptimeSec\":42}")" = "200" ]'
+ok "beat: agent (gbotr1)"          '[ "$(PB gbotr1 "{\"kind\":\"agent\",\"host\":\"mini\",\"version\":\"9\",\"ollamaPlayable\":true}")" = "200" ]'
+ok "beat: gbotar0 as agent AND app" '[ "$(PB gbotar0 "{\"kind\":\"agent\",\"host\":\"studio\"}")" = "200" ] && [ "$(PB gbotar0 "{\"kind\":\"app\",\"host\":\"air\"}")" = "200" ]'
+ok "beat: gbotar0 w/o kind → 400"  '[ "$(PB gbotar0 "{}")" = "400" ]'
+ok "beat: wrong kind → 400"        '[ "$(PB gbotr1 "{\"kind\":\"app\"}")" = "400" ]'
+ok "beat: private-seat"            '[ "$(PB private-seat "{\"kind\":\"agent\",\"host\":\"SECRET-HOST\",\"version\":\"SECRET-VER\",\"error\":\"SECRET-ERR\"}")" = "200" ]'
+ok "beat: private-app-01"          '[ "$(PB private-app-01 "{\"kind\":\"app\",\"host\":\"SECRET-HOST\",\"version\":\"SECRET-VER\",\"error\":\"SECRET-ERR\"}")" = "200" ]'
+ok "beat: le-droit-de-revenir"     '[ "$(PB le-droit-de-revenir "{\"kind\":\"app\",\"host\":\"SECRET-HOST\",\"version\":\"SECRET-VER\",\"error\":\"SECRET-ERR\"}")" = "200" ]'
+ok "unknown slug → 404"            '[ "$(PB no-such-slug "{\"kind\":\"app\"}")" = "404" ]'
+ok "slug GET not exposed → 405"    '[ "$(curl -s -o /dev/null -w %{http_code} $HB/$CJ)" = "405" ]'
+curl -s "$B/api/heartbeats" > "$T/hb.json"; curl -sI "$B/api/heartbeats" | tr -d "\r" > "$T/hb.hdr"
+ok "/api/heartbeats schema + no-store" 'grep -qi "^cache-control: no-store" "$T/hb.hdr" && python3 -c "import json;d=json.load(open(\"$T/hb.json\"));assert d[\"schema\"]==\"heartbeat-monitor/beats@1\" and d[\"generatedAt\"];assert all(set(b)=={\"slug\",\"kind\",\"host\",\"at\",\"version\",\"userPlayable\",\"ollamaPlayable\",\"uptimeSec\",\"error\"} for b in d[\"beats\"])"'
+ok "7 beats (gbotar0 x2), server at" 'python3 -c "import json;d=json.load(open(\"$T/hb.json\"))[\"beats\"];assert len(d)==7,len(d);assert sorted((b[\"kind\"],b[\"slug\"]) for b in d if b[\"slug\"]==\"gbotar0\")==[(\"agent\",\"gbotar0\"),(\"app\",\"gbotar0\")];assert all(b[\"at\"].endswith(\"Z\") for b in d)"'
+ok "public beat fields kept"       'python3 -c "import json;d={(b[\"kind\"],b[\"slug\"]):b for b in json.load(open(\"$T/hb.json\"))[\"beats\"]};b=d[(\"app\",\"$CJ\")];assert (b[\"host\"],b[\"version\"],b[\"userPlayable\"],b[\"uptimeSec\"])==(\"studio\",\"1.2.3\",True,42);assert d[(\"agent\",\"gbotr1\")][\"ollamaPlayable\"] is True"'
+ok "private entries masked"        'python3 -c "import json;d={b[\"slug\"]:b for b in json.load(open(\"$T/hb.json\"))[\"beats\"]};[(lambda b:(_ for _ in ()).throw(AssertionError(k)) if (b[\"host\"] or b[\"version\"] or b[\"error\"]) else 0)(d[k]) for k in (\"private-seat\",\"private-app-01\",\"le-droit-de-revenir\")]"; ! grep -q SECRET "$T/hb.json"'
+ok "/monitor → 301 /monitor/"      '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" $B/monitor)" = "301 $B/monitor/" ]'
+ok "/monitor/ renders"             'curl -s $B/monitor/ | grep -q "<title>Heartbeat Monitor</title>" && [ "$(curl -s -o /dev/null -w %{http_code} $B/monitor/app.js)" = "200" ] && [ "$(curl -s -o /dev/null -w %{http_code} $B/monitor/styles.css)" = "200" ] && curl -s $B/monitor/agents.json | grep -q private-seat'
+ok "/monitor/README.md not served" '[ "$(curl -s -o /dev/null -w %{http_code} $B/monitor/README.md)" = "404" ]'
 ok "dry-run bundle"              'npx wrangler deploy --dry-run --outdir "$T/dist" > "$T/dry.log" 2>&1 && grep -q "Total Upload" "$T/dry.log"'
 kill $DEV 2>/dev/null; pkill -f "$T/wrangler.jsonc" 2>/dev/null
 echo "RESULT: $PASS passed, $FAIL failed"; [ "$FAIL" = 0 ]

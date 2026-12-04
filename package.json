@@ -9,7 +9,8 @@
     "types": "wrangler types",
     "check": "tsc --noEmit",
     "registry": "python3 scripts/build-registry.py",
-    "predeploy": "python3 scripts/build-registry.py",
+    "monitor": "python3 scripts/build-monitor.py",
+    "predeploy": "python3 scripts/build-registry.py && python3 scripts/build-monitor.py",
     "test": "bash scripts/local-test.sh"
   },
   "license": "UNLICENSED",

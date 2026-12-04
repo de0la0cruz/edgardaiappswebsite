@@ -1,0 +1,112 @@
+{
+ "schema": "heartbeat-monitor/agents@1",
+ "source": "agents-status.json (handoff, 11 in-app Master Team 1-3 bots; no Mac/Agentastic lanes)",
+ "count": 11,
+ "agents": [
+  {
+   "slug": "gbotar0",
+   "code": "GbotAR0",
+   "name": "GbotAR0 · Relay",
+   "private": false,
+   "rooms": [
+    "Master Team 1",
+    "Master Team 2",
+    "Master Team 3"
+   ]
+  },
+  {
+   "slug": "gbotr1",
+   "code": "GbotR1",
+   "name": "GbotR1 · REGEX",
+   "private": false,
+   "rooms": [
+    "Master Team 1",
+    "Master Team 3"
+   ]
+  },
+  {
+   "slug": "gbotm1",
+   "code": "GbotM1",
+   "name": "GbotM1 · AGNG2",
+   "private": false,
+   "rooms": [
+    "Master Team 1",
+    "Master Team 2"
+   ]
+  },
+  {
+   "slug": "gbotf1",
+   "code": "GbotF1",
+   "name": "GbotF1 · Fotos",
+   "private": false,
+   "rooms": [
+    "Master Team 1",
+    "Master Team 3"
+   ]
+  },
+  {
+   "slug": "gbotq1",
+   "code": "GbotQ1",
+   "name": "GbotQ1 · Queue",
+   "private": false,
+   "rooms": [
+    "Master Team 2",
+    "Master Team 3"
+   ]
+  },
+  {
+   "slug": "gbots1",
+   "code": "GbotS1",
+   "name": "GbotS1 · Status",
+   "private": false,
+   "rooms": [
+    "Master Team 2",
+    "Master Team 3"
+   ]
+  },
+  {
+   "slug": "gbotl1",
+   "code": "GbotL1",
+   "name": "GbotL1 · Latest",
+   "private": false,
+   "rooms": [
+    "Master Team 1"
+   ]
+  },
+  {
+   "slug": "gbotx1",
+   "code": "GbotX1",
+   "name": "GbotX1 · Pornotheologist",
+   "private": false,
+   "rooms": [
+    "Master Team 1"
+   ]
+  },
+  {
+   "slug": "gbote1",
+   "code": "GbotE1",
+   "name": "GbotE1 · Email",
+   "private": false,
+   "rooms": [
+    "Master Team 2"
+   ]
+  },
+  {
+   "slug": "gbotv1",
+   "code": "GbotV1",
+   "name": "GbotV1 · Voice",
+   "private": false,
+   "rooms": [
+    "Master Team 2"
+   ]
+  },
+  {
+   "slug": "private-seat",
+   "name": "the private seat",
+   "private": true,
+   "rooms": [
+    "Master Team 3"
+   ]
+  }
+ ]
+}

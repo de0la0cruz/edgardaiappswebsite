@@ -30,6 +30,9 @@ authoritative registry bundle, heartbeat last-success stamp in `state/LAST_EDGE.
 |---|---|---|
 | Owner control room | `GET /` | public read (Cloudflare Access after domain) |
 | Rhizome topology | `GET /topology` (alias `/rhizome`) | public read (Access after domain) |
+| Heartbeat Monitor screen (Fotos) | `GET /monitor/` (`/monitor` → 301) | owner sign-in (Cloudflare Access after domain) |
+| Beat list | `GET /api/heartbeats` (`heartbeat-monitor/beats@1`, no-store; host/version/error blanked for private entries) | owner sign-in (Access after domain) |
+| App/agent beat | `POST /agents/app-heartbeat-agent/<slug>/beat` `{kind:"app"\|"agent", host, version, userPlayable, ollamaPlayable, uptimeSec, error}`; `at` = server time; unknown slug → 404 | public (no key) |
 | Group page | `GET /group/{01-core-hubs,gbotar0-apps,chaucer-apps,02-independent-bot-apps,03-extraneous-desktop-and-icloud-apps}` | public read |
 | App detail (167 pages) | `GET /app/<slug>` | public read |
 | Host status / live socket | `GET` or WebSocket `/agents/host-status-agent/{studio,mini,air,box}` | read-only sockets |
@@ -46,7 +49,7 @@ authoritative registry bundle, heartbeat last-success stamp in `state/LAST_EDGE.
 - **RHIZOME-BRIDGE:** `~/Desktop/GbotAR0/00-Olympus/bridge/RHIZOME-BRIDGE.json` (node `edgardaiappswebsite` + edge GbotAR0 → edgardaiappswebsite).
 - **Cosmos double-ledger:** `GbotAR0/00-Olympus/cosmos/cosmos-ledger.jsonl` — report status as **VALID** only (A action + B documentation entries). AGNG2 ledger: report VALID/height/tip only.
 - **AGNG2:** QUARANTINED, pointer-only. Name + "pointer-only" flag only; never copy content, never read `.env`/`AG_NG_GITHUB_TOKEN`.
-- **Cloudflare Tunnel / Access:** none exist yet (checked 2026-12-03 on the Gmail account). **Next step after the domain:** Cloudflare Access (Zero Trust Free) on `/` and `/topology` (owner emails only). `/api/registry`, `/health` and `/agents/*` stay public; writes stay key-protected.
+- **Cloudflare Tunnel / Access:** none exist yet (checked 2026-12-03 on the Gmail account). **Next step after the domain:** Cloudflare Access (Zero Trust Free) on `/`, `/topology`, `/monitor*` and `/api/heartbeats` (owner emails only). `/api/registry`, `/health` and `/agents/*` stay public (POST `/agents/app-heartbeat-agent/<slug>/beat` included); writes stay key-protected.
 - **Heartbeat schedulers:** `launchd/com.edgar.aiapps.heartbeat.plist` (Macs) · `systemd/edgar-aiapps-heartbeat.{service,timer}` (box) · nohup fallback. Each successful beat stamps `heartbeat.lastSuccess` (+ held pens after sleep) into `state/LAST_EDGE.json`.
 
 ## Run

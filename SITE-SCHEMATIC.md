@@ -28,6 +28,9 @@ pending email verification. **Domain locked to `edgaraiapps.com`**. It gets boug
 |---|---|---|---|
 | `/` | GET | public now → **Access later** | control room: 4 host cards, registry grid, job feed (live WS) |
 | `/topology` (alias `/rhizome`) | GET | public now → **Access later** | live graph hosts → groups → apps. Pure projection of the registry plus the existing host WebSocket stream; **no new storage** |
+| `/monitor/` (`/monitor` → 301) | GET | **Access** (owner only) | Fotos's Heartbeat Monitor screen, bundled from `monitor/site/` (`scripts/build-monitor.py`) |
+| `/api/heartbeats` | GET | **Access** (owner only) | `heartbeat-monitor/beats@1`; private entries (`private-app-NN`, `private-seat`, `le-droit-de-revenir`) have host/version/error blanked |
+| `/agents/app-heartbeat-agent/{slug}/beat` | POST | public (no key) | `AppHeartbeatAgent`, one instance per app slug, agent slug and `private-seat`; unknown slug → 404 |
 | `/group/{facet}` | GET | public | one group's apps + hosts; subscribes **only** to `group-{facet}` and its hosts |
 | `/app/{slug}` | GET | public | one of 167 app pages; unknown slug → HTTP 404 |
 | `/api/registry` | GET | public | the bundled `registry.json`, served verbatim with header `x-registry-built` |
@@ -56,7 +59,7 @@ flowchart LR
   H -. WS .-> UI["/ · /topology · /group/* · /app/*"]
   RG -. WS slice .-> UI
   J -. WS .-> UI
-  ACC{{Cloudflare Access: / and /topology after domain}} -.-> UI
+  ACC{{Cloudflare Access: /, /topology, /monitor*, /api/heartbeats after domain}} -.-> UI
 ```
 
 ## 5. Registry rules
@@ -74,6 +77,7 @@ flowchart LR
 
 ## 8. Security
 - Public read-only status now. **Next step after the domain:** Cloudflare Access (Zero Trust Free) self-hosted app on `edgaraiapps.com/` and `edgaraiapps.com/topology*`, policy *Allow → emails: edgar.delacruz9@icloud.com, de0la0cruz@gmail.com* (one-time PIN or Google). `/api/registry`, `/health`, `/agents/*` stay public for status checks and heartbeats. Writes stay behind `x-edgar-key` regardless.
+- The same Access policy also covers `edgaraiapps.com/monitor*` and `edgaraiapps.com/api/heartbeats`; `POST /agents/app-heartbeat-agent/*` stays public.
 
 ## 9. Deploy order
 1. Tooling on all 4 hosts (**done**: see HOST-CHECKLIST.md).
@@ -81,4 +85,4 @@ flowchart LR
 3. Auth for that account: `npx wrangler login` as edgar.delacruz9@icloud.com on Studio, **or** `CLOUDFLARE_API_TOKEN` (Workers Scripts:Edit, Account Settings:Read, Workers Routes / Zone:Edit for the domain) from that account.
 4. Uncomment the route → `./run.exe --deploy` (rebuilds registry, deploys, sets `WRITE_KEY`, writes new base_url).
 5. Point heartbeats at the new URL (`~/.edgar-ai-apps/base_url` on each host) and verify 4 green cards.
-6. Cloudflare Access on `/` and `/topology`.
+6. Cloudflare Access on `/`, `/topology`, `/monitor*` and `/api/heartbeats`.

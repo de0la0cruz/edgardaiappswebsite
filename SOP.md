@@ -20,6 +20,6 @@
 16. **Resume after sleep:** read `heartbeat.lastSuccess`/`heldJobs` from `state/LAST_EDGE.json` (or `~/.edgar-ai-apps/state/LAST_EDGE.json`). Continue held pens; never claim another host's pen.
 17. **Schedulers:** launchd (Macs), systemd user timer (box), nohup fallback, all running `~/.edgar-ai-apps/heartbeat.sh` outside ~/Desktop.
 18. **Naming:** domain `edgaraiapps.com` only; folder `edgardaiappswebsite/` only; no parallel tree.
-19. **Access:** after the domain, put Cloudflare Access on `/` and `/topology`. Keep `/api/registry`, `/health`, `/agents/*` public.
+19. **Access:** after the domain, put Cloudflare Access on `/`, `/topology`, `/monitor*` and `/api/heartbeats`. Keep `/api/registry`, `/health`, `/agents/*` public.
 20. **UI** stays inline in the Worker for v1. Move the static shell to Pages only if it grows heavy (agents unchanged).
 21. **Deploy target:** iCloud Cloudflare account `08b8873b6ed5b7cd18453ed2d2abb796` (`account_id` in `wrangler.jsonc`). Deploy only after that account is verified and Edgar says go.

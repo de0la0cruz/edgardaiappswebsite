@@ -15,12 +15,14 @@
     "bindings": [
       { "name": "HostStatusAgent", "class_name": "HostStatusAgent" },
       { "name": "AppRegistryAgent", "class_name": "AppRegistryAgent" },
-      { "name": "JobQueueAgent", "class_name": "JobQueueAgent" }
+      { "name": "JobQueueAgent", "class_name": "JobQueueAgent" },
+      { "name": "AppHeartbeatAgent", "class_name": "AppHeartbeatAgent" }
     ]
   },
   // SQLite-backed Durable Objects (valid on Workers Free + Paid). Never edit old tags; add new ones.
   "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["HostStatusAgent", "AppRegistryAgent", "JobQueueAgent"] }
+    { "tag": "v1", "new_sqlite_classes": ["HostStatusAgent", "AppRegistryAgent", "JobQueueAgent"] },
+    { "tag": "v2", "new_sqlite_classes": ["AppHeartbeatAgent"] }
   ]
   // Custom domain — LOCKED to edgaraiapps.com (single domain; single folder edgardaiappswebsite/, no parallel tree).
   // UNCOMMENT only after the purchase on the iCloud account is confirmed:

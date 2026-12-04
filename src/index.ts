@@ -1,14 +1,16 @@
 // edgardaiappswebsite — Edgar's AI Applications · Owner Control Room
 // Cloudflare Worker + Agents SDK (SQLite-backed Durable Objects).
-// Public read (graphical status only); all writes require the WRITE_KEY secret (header x-edgar-key).
+// Public read (graphical status only); all writes require the WRITE_KEY secret (header x-edgar-key), except POST /agents/app-heartbeat-agent/<slug>/beat (public by design; see GO-LIVE.md).
 // AGNG2 is pointer-only: the registry carries names/flags only, never content, paths or PII.
-import { Agent, routeAgentRequest, type Connection, type ConnectionContext } from "agents";
+import { Agent, routeAgentRequest, getAgentByName, type Connection, type ConnectionContext } from "agents";
 import REGISTRY from "./registry.json";
+import MONITOR from "./monitor-site.json";
 
 type Env = {
   HostStatusAgent: DurableObjectNamespace<HostStatusAgent>;
   AppRegistryAgent: DurableObjectNamespace<AppRegistryAgent>;
   JobQueueAgent: DurableObjectNamespace<JobQueueAgent>;
+  AppHeartbeatAgent: DurableObjectNamespace<AppHeartbeatAgent>;
   AI: Ai;
   WRITE_KEY: string; // wrangler secret (empty → all writes refused)
 };
@@ -310,13 +312,91 @@ w.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='cf_agent_state')pain
   return page("Rhizome topology · Edgar's AI Applications", body, script);
 }
 
+// ───────────────────────── AppHeartbeatAgent — one instance per app slug, per agent slug, and `private-seat`
+// POST /agents/app-heartbeat-agent/<slug>/beat is PUBLIC (no key), per GO-LIVE.md. Body: {kind:"app"|"agent", host?, version?, userPlayable?, ollamaPlayable?, uptimeSec?, error?}.
+// `at` is always the server receive time. A slug may hold two beats (kind app + kind agent: `gbotar0` is both).
+// The agent holds NO Agent state and refuses WebSockets, so nothing is broadcast; reads are only via the aggregated GET /api/heartbeats (owner sign-in).
+// Durable Objects cannot be listed, so each beat is also mirrored into one internal aggregate instance (INDEX_NAME, not routable from outside).
+const AGENT_SLUGS = ["gbotar0", "gbotr1", "gbotm1", "gbotf1", "gbotq1", "gbots1", "gbotl1", "gbotx1", "gbote1", "gbotv1", "private-seat"] as const; // the 11 bots; `private-seat` is the 11th
+const APP_SLUGS: string[] = REG_APPS.map((a) => a.slug);
+// Private entries: server blanks host, version and error. (le-droit-de-revenir is masked here without touching the registry, so no private-app-NN is renumbered.)
+const PRIVATE_EXTRA = new Set(["private-seat", "le-droit-de-revenir"]);
+const isPrivateSlug = (slug: string, kind: string) =>
+  PRIVATE_EXTRA.has(slug) || /^private-app-\d+$/.test(slug) || (kind === "app" && REG_APPS.some((a) => a.slug === slug && a.private));
+type Beat = { slug: string; kind: "app" | "agent"; host: string; at: string; version: string; userPlayable: boolean; ollamaPlayable: boolean; uptimeSec: number | null; error: string };
+const INDEX_NAME = "__index";
+const maskBeat = (b: Beat): Beat => (isPrivateSlug(b.slug, b.kind) ? { ...b, host: "", version: "", error: "" } : b);
+export class AppHeartbeatAgent extends Agent<Env, {}> {
+  initialState: {} = {};
+  onStart() {
+    this.sql`CREATE TABLE IF NOT EXISTS beats (slug TEXT NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (slug, kind))`;
+  }
+  shouldConnectionBeReadonly() { return true; }
+  onConnect(connection: Connection) { connection.close(1008, "not available"); }
+  async onRequest(req: Request): Promise<Response> {
+    const url = new URL(req.url);
+    if (this.name === INDEX_NAME) { // internal aggregate (reached only through env, never via /agents/*)
+      if (req.method === "POST" && url.pathname.endsWith("/__record")) {
+        const b: Beat = await req.json();
+        this.sql`INSERT INTO beats (slug, kind, body, at) VALUES (${b.slug}, ${b.kind}, ${JSON.stringify(b)}, ${b.at}) ON CONFLICT(slug, kind) DO UPDATE SET body=excluded.body, at=excluded.at`;
+        return json({ ok: true });
+      }
+      if (req.method === "GET" && url.pathname.endsWith("/__list")) {
+        return json({ beats: this.sql<{ body: string }>`SELECT body FROM beats`.map((r) => JSON.parse(r.body)) });
+      }
+      return json({ ok: false, error: "not found" }, 404);
+    }
+    if (req.method === "POST" && url.pathname.endsWith("/beat")) {
+      const slug = this.name;
+      let b: any;
+      try { b = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }
+      if (!b || typeof b !== "object") return json({ ok: false, error: "bad json" }, 400);
+      const isApp = APP_SLUGS.includes(slug), isAgent = (AGENT_SLUGS as readonly string[]).includes(slug);
+      const kind = b.kind === "app" || b.kind === "agent" ? b.kind : isApp && !isAgent ? "app" : isAgent && !isApp ? "agent" : "";
+      if (!kind) return json({ ok: false, error: 'body.kind must be "app" or "agent" (this slug is both)' }, 400);
+      if ((kind === "app" && !isApp) || (kind === "agent" && !isAgent)) return json({ ok: false, error: `slug is not a known ${kind}` }, 400);
+      const at = new Date().toISOString();
+      const u = num(b.uptimeSec);
+      const beat = maskBeat({ slug, kind, host: str(b.host, 40), at, version: str(b.version, 60), userPlayable: b.userPlayable === true, ollamaPlayable: b.ollamaPlayable === true,
+        uptimeSec: u !== null && u >= 0 ? Math.floor(u) : null, error: str(b.error, 200) });
+      this.sql`INSERT INTO beats (slug, kind, body, at) VALUES (${slug}, ${kind}, ${JSON.stringify(beat)}, ${at}) ON CONFLICT(slug, kind) DO UPDATE SET body=excluded.body, at=excluded.at`;
+      const idx = await getAgentByName(this.env.AppHeartbeatAgent, INDEX_NAME);
+      await idx.fetch(new Request("https://internal/__record", { method: "POST", body: JSON.stringify(beat) }));
+      return json({ ok: true, slug, kind, at });
+    }
+    return json({ ok: false, error: "POST /beat only (read via /api/heartbeats)" }, 405);
+  }
+}
+
+async function heartbeatsResponse(env: Env): Promise<Response> {
+  const idx = await getAgentByName(env.AppHeartbeatAgent, INDEX_NAME);
+  const r = await idx.fetch(new Request("https://internal/__list"));
+  const list: Beat[] = ((await r.json()) as any).beats || [];
+  const known = (b: Beat) => (b.kind === "app" ? APP_SLUGS.includes(b.slug) : (AGENT_SLUGS as readonly string[]).includes(b.slug));
+  const order = new Map<string, number>([...AGENT_SLUGS.map((s, i) => ["agent:" + s, i] as [string, number]), ...APP_SLUGS.map((s, i) => ["app:" + s, 100 + i] as [string, number])]);
+  const beats = list.filter(known).map(maskBeat).sort((a, b) => (order.get(a.kind + ":" + a.slug) ?? 1e9) - (order.get(b.kind + ":" + b.slug) ?? 1e9))
+    .map((b) => ({ slug: b.slug, kind: b.kind, host: b.host, at: b.at, version: b.version, userPlayable: b.userPlayable, ollamaPlayable: b.ollamaPlayable, uptimeSec: b.uptimeSec, error: b.error }));
+  return json({ schema: "heartbeat-monitor/beats@1", generatedAt: new Date().toISOString(), beats });
+}
+
+// /monitor — Fotos's Heartbeat Monitor screen, served from the bundled monitor/site copy (README not served).
+const MONITOR_TYPES: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", json: "application/json; charset=utf-8" };
+function monitorResponse(pathname: string): Response {
+  const rest = pathname.replace(/^\/monitor\/?/, "") || "index.html";
+  const files = (MONITOR as any).files as Record<string, string>;
+  if (rest === "README.md" || !Object.prototype.hasOwnProperty.call(files, rest)) return json({ ok: false, error: "not found" }, 404);
+  const ext = rest.split(".").pop() || "";
+  return new Response(files[rest], { headers: { "content-type": MONITOR_TYPES[ext] || "text/plain; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
+}
+
 // ───────────────────────── Worker entry
 const ALLOWED: Record<string, string[]> = {
   "host-status-agent": [...HOSTS],
   "app-registry-agent": ["registry", "main", ...Object.keys(FACETS).map((f) => "group-" + f)],
   "job-queue-agent": ["jobs"],
+  "app-heartbeat-agent": [...new Set([...APP_SLUGS, ...AGENT_SLUGS])], // 404 for anything else
 };
-const ALIAS: Record<string, string> = { hoststatusagent: "host-status-agent", appregistryagent: "app-registry-agent", jobqueueagent: "job-queue-agent" };
+const ALIAS: Record<string, string> = { hoststatusagent: "host-status-agent", appregistryagent: "app-registry-agent", jobqueueagent: "job-queue-agent", appheartbeatagent: "app-heartbeat-agent" };
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
@@ -324,7 +404,7 @@ export default {
     const parts = url.pathname.split("/").filter(Boolean);
     if (parts[0] === "agents" && parts[1]) {
       const ns = ALIAS[parts[1].toLowerCase()] || parts[1];
-      if (!ALLOWED[ns] || !ALLOWED[ns].includes(parts[2] || "")) return json({ ok: false, error: "unknown agent/instance", allowed: ALLOWED }, 404);
+      if (!ALLOWED[ns] || !ALLOWED[ns].includes(parts[2] || "")) return json({ ok: false, error: "unknown agent/instance", allowed: { ...ALLOWED, "app-heartbeat-agent": "<registry app slug | agent slug | private-seat>" } }, 404);
       if (ns === "app-registry-agent" && parts[2] === "main") parts[2] = "registry"; // "main" = the original registry instance (kept)
       if (ns !== parts[1] || parts[2] !== new URL(req.url).pathname.split("/").filter(Boolean)[2]) { parts[1] = ns; url.pathname = "/" + parts.join("/"); req = new Request(url.toString(), req); }
       return (await routeAgentRequest(req, env)) ?? json({ ok: false, error: "not routed" }, 404);
@@ -340,6 +420,9 @@ export default {
       const error = url.searchParams.get("error") || null;
       return json({ status: classifyHostStatus({ lastHeartbeat, ollamaUp, error }), okSec: HOST_OK_SEC, warnSec: HOST_WARN_SEC, silentBadSec: HOST_SILENT_BAD_SEC });
     }
+    if (url.pathname === "/api/heartbeats") return heartbeatsResponse(env); // owner sign-in (Access) in front
+    if (url.pathname === "/monitor") return Response.redirect(new URL("/monitor/", url).toString(), 301); // relative links need the trailing slash
+    if (parts[0] === "monitor" && url.pathname.startsWith("/monitor/")) return monitorResponse(url.pathname); // owner sign-in (Access) in front
     if (url.pathname === "/topology" || url.pathname === "/rhizome") return topologyPage();
     if (parts[0] === "group" && parts[1]) return groupPage(decodeURIComponent(parts[1]));
     if (url.pathname === "/health") return json({ ok: true, app: "edgardaiappswebsite", apps: (REGISTRY as any).count, writeKeyConfigured: !!env.WRITE_KEY });
